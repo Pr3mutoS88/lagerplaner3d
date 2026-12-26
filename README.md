@@ -29,7 +29,7 @@ less /tmp/lagerplaner3d-setup.sh      # optional: Skript ansehen
 sudo bash /tmp/lagerplaner3d-setup.sh
 ```
 
-Das Skript prüft den Signierschlüssel anhand seines Fingerprints. Ganz automatisch (Linux Mint): `sudo mintupdate-automation upgrade enable`. Paketquelle entfernen: `sudo rm /etc/apt/sources.list.d/lagerplaner3d.sources /etc/apt/keyrings/lagerplaner3d.asc`.
+Das Skript prüft den Signierschlüssel anhand seines Fingerprints (`47C2 7FD9 68ED 7007 F37B  6EFB 1F13 5406 357C 7CA5`, „Lagerplaner 3D Releases“). Ganz automatisch (Linux Mint): `sudo mintupdate-automation upgrade enable`. Paketquelle entfernen: `sudo rm /etc/apt/sources.list.d/lagerplaner3d.sources /etc/apt/keyrings/lagerplaner3d.asc`.
 
 **Ohne Paketquelle:**
 

@@ -4,6 +4,8 @@ Wie eine neue Version von Lagerplaner 3D zu GitHub-Release, Produktseite und Pak
 
 ## Einmalig: Signierschlüssel für die Paketquelle
 
+Eingerichtet am 26.12.2026 – Schlüssel „Lagerplaner 3D Releases“, Fingerprint `47C2 7FD9 68ED 7007 F37B  6EFB 1F13 5406 357C 7CA5` (ed25519, ohne Ablaufdatum). Der Fingerprint steht auch fest in `setup.sh` jedes Rechners.
+
 Der Schlüssel unterschreibt die Paketquelle unter `https://pr3mutos88.github.io/lagerplaner3d/`. Eingerichtete Rechner akzeptieren nur Paketlisten mit dieser Unterschrift. Lagerplaner 3D hat einen **eigenen** Schlüssel – nicht den von anderen Projekten verwenden.
 
 Auf dem eigenen Rechner im Terminal:
