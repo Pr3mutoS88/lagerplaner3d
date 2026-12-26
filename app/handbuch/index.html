@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="de" data-date="29.10.2026">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagerplaner 3D – Handbuch</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="handbuch.css">
+</head>
+<body>
+<!--
+  HANDBUCH LAGERPLANER 3D
+  Pflege: Dieses Handbuch wird mit JEDER neuen Version fortgeschrieben (neue Funktionen beschreiben, geänderte anpassen,
+  Kapitel „Versionsverlauf“ ergänzen). Versionsnummer kommt automatisch aus ../js/version.js.
+  Kapitel = <h2>, Abschnitte = <h3>, Unterabschnitte = <h4>; Nummerierung und Inhaltsverzeichnis entstehen automatisch.
+  PDF: tools/build_handbuch.py (Kopf- und Fußzeile mit Seitenzahlen, Seitenzahlen im Inhaltsverzeichnis).
+-->
+<header class="runHead"><span>Lagerplaner 3D · Handbuch</span><span class="ver">Version –</span></header>
+<footer class="runFoot"><span>© 2026 Maximilian Baumbach · Alle Rechte vorbehalten</span><span class="ver">Version –</span></footer>
+
+<section class="cover">
+  <img src="../icon.svg" alt="" class="logo">
+  <h1>Lagerplaner 3D</h1>
+  <p class="sub">Handbuch</p>
+  <p class="sub2">3D-Lagerplanung mit Regalsystemen, Flurförderzeugen, Kommissionierung, Simulation und Kostenrechnung</p>
+  <table class="coverMeta">
+    <tr><td>Programmversion</td><td class="ver">–</td></tr>
+    <tr><td>Stand des Handbuchs</td><td id="docDate">–</td></tr>
+    <tr><td>Autor und Rechteinhaber</td><td>Maximilian Baumbach</td></tr>
+    <tr><td>Betriebssystem</td><td>Linux 64 Bit (Linux Mint 22.3, Ubuntu 24.04)</td></tr>
+  </table>
+  <p class="copy">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. Dieses Handbuch und die Software „Lagerplaner 3D“ sind urheberrechtlich geschützt.
+  Vervielfältigung, Weitergabe oder Veröffentlichung – auch auszugsweise – nur mit schriftlicher Zustimmung des Rechteinhabers.
+  Enthält die Bibliothek three.js (MIT-Lizenz) und die Laufzeitumgebung Electron (MIT-Lizenz).</p>
+</section>
+
+<nav id="toc" class="toc"><h2 class="nonum">Inhaltsverzeichnis</h2><ol id="tocList"></ol></nav>
+
+<main id="doc">
+
+<!-- ================================================================ 1 -->
+<h2 id="einleitung">Einleitung</h2>
+<h3>Zweck des Programms</h3>
+<p>Der Lagerplaner 3D ist ein lokal installiertes Programm für die Planung, Prüfung und Visualisierung von Lagern. Sie planen eine Halle mit Regalen,
+Flurförderzeugen, Toren, Verkehrswegen und Bühnen in 3D, lassen das Layout nach gängigen Regelwerken prüfen, rechnen Kommissionierung, Flottenbedarf
+und Kosten und erzeugen Bilder, Videos, Pläne und Berichte für Kunden, Behörden und Lieferanten.</p>
+<p>Das Programm läuft vollständig offline auf Ihrem Rechner. Es gibt keine Cloud, kein Benutzerkonto und keine Datenübertragung. Alle Projekte liegen als
+Dateien in Ihrem Datenordner.</p>
+<h3>Leistungsumfang im Überblick</h3>
+<ul>
+  <li><b>Planung:</b> Halle als Rechteck oder Polygon, Stützenraster, Tore mit LKW, Wände, Türen, Flucht- und Verkehrswege, Anfahrschutz, Sicherheitseinrichtungen, Funktionsflächen, begehbare Bühnen.</li>
+  <li><b>Lagersysteme:</b> über 25 Regal- und Lagerarten von Fachboden- und Palettenregal bis Hochregallager, AKL, Würfellager und Fördertechnik – alle parametrisch.</li>
+  <li><b>Flurförderzeuge:</b> zwölf Fahrzeugarten, 80 Herstellermodelle von Linde, STILL, Toyota/BT und Jungheinrich mit Maßen nach Datenblatt.</li>
+  <li><b>Auto-Layout:</b> Regalreihen, Gänge, Quergänge und Vorzone aus Stellplatzbedarf, Fahrzeug und Halle automatisch erzeugen.</li>
+  <li><b>Prüfung:</b> Gangbreiten, Schmalgänge, Freimaße, Fluchtwege, Verkehrswege, Hubhöhen, Deckenabstand, Kollisionen, Bodenbelastung.</li>
+  <li><b>Lagerstrategien:</b> FIFO, FEFO, LIFO je Projekt und Regal, Eignung der Regale, Belegungsverlust in Kanallagern, FIFO-Seiten im Materialfluss.</li>
+  <li><b>Kommissionierung:</b> alle gängigen Prinzipien, Organisationsformen, Wegstrategien und Techniken, Touroptimierung, Mehrblock-Layouts, Bühnen, Import echter Auftragsdaten.</li>
+  <li><b>Auswertung:</b> Investition und Betriebskosten, Flottenbedarf mit Ladeplätzen, Mehrfahrzeug-Simulation mit Stau-Heatmap, Variantenvergleich.</li>
+  <li><b>Ausgaben:</b> Planbericht (PDF), bemaßte Draufsicht (SVG, DXF), Stückliste, Flucht- und Rettungsplan, Belastungsschilder, Regalliste, 3D-Modell (glTF), Bilder bis 8K, Videos.</li>
+</ul>
+<h3>Wichtiger Hinweis zur Verantwortung</h3>
+<div class="note warn"><p>Die automatischen Prüfungen, Kosten- und Leistungsrechnungen sind <b>Planungs- und Dokumentationshilfen</b>. Hinterlegte Werte sind Richtwerte aus
+Regelwerken, Herstellerunterlagen und Marktpreisen. Sie ersetzen nicht den aktuellen Normtext, die statische Bemessung durch den Regalhersteller, die
+Gefährdungsbeurteilung, das Brandschutzkonzept, Angebote von Lieferanten und die Prüfung bzw. Abnahme durch eine befähigte Person.</p></div>
+<h3>Aufbau dieses Handbuchs</h3>
+<p>Kapitel 2 und 3 beschreiben Installation und Oberfläche. Kapitel 4 bis 9 folgen dem Ablauf einer Planung – vom Projekt über Halle, Regale und
+Fahrzeuge bis zum Auto-Layout. Kapitel 10 bis 15 behandeln Materialfluss, Kommissionierung, Lagerstrategien, Prüfung, Auswertung und Visualisierung, Kapitel 16 alle
+Ausgaben. Danach folgen Datenformate, Normen, Fehlerbehebung, Versionsverlauf und Glossar.</p>
+<p>Bezeichnungen von Schaltflächen und Menüs sind <span class="ui">so</span> hervorgehoben, Tasten als <kbd>Strg</kbd>+<kbd>S</kbd>.</p>
+
+<!-- ================================================================ 2 -->
+<h2 id="installation">Installation und Start</h2>
+<h3>Systemvoraussetzungen</h3>
+<table>
+  <tr><th>Komponente</th><th>Anforderung</th></tr>
+  <tr><td>Betriebssystem</td><td>Linux x86-64 (Linux Mint, Ubuntu oder vergleichbar)</td></tr>
+  <tr><td>Grafik</td><td>OpenGL/WebGL2-fähig; integrierte Grafik (z. B. Intel UHD 620) reicht, für sehr große Projekte ist eine schnellere GPU vorteilhaft</td></tr>
+  <tr><td>Arbeitsspeicher</td><td>8 GB, empfohlen 16 GB</td></tr>
+  <tr><td>Speicherplatz</td><td>ca. 300 MB für das installierte Programm, zusätzlich Platz für Projekte und Exporte</td></tr>
+  <tr><td>Software</td><td>keine zusätzliche Software nötig; Python 3 (vorinstalliert) nur für die Browser-Variante</td></tr>
+</table>
+<h3>Installation</h3>
+<p>Der Lagerplaner wird als Installationspaket <code>lagerplaner3d_&lt;Version&gt;_amd64.deb</code> geliefert. Es enthält das komplette Programm einschließlich
+Laufzeitumgebung; eine Internetverbindung ist nicht nötig.</p>
+<ol>
+  <li>Die Datei <code>lagerplaner3d_1.3.1_amd64.deb</code> im Dateimanager doppelt anklicken.</li>
+  <li>Die Paketinstallation öffnet sich. <span class="ui">Paket installieren</span> wählen und mit dem eigenen Benutzerpasswort bestätigen.</li>
+  <li>Nach wenigen Sekunden steht der Lagerplaner im Startmenü unter <span class="ui">Büro → Lagerplaner 3D</span> und lässt sich mit <code>lagerplaner3d</code> im Terminal starten.</li>
+</ol>
+<p>Alternativ im Terminal: <code>sudo apt install ./lagerplaner3d_1.3.1_amd64.deb</code> (im Ordner der Datei).</p>
+<p>Das Paket installiert das Programm nach <code>/opt/lagerplaner3d</code>, den Startbefehl <code>/usr/bin/lagerplaner3d</code>, den Startmenü-Eintrag und das
+Programmsymbol. Benötigte Systembibliotheken werden automatisch ergänzt.</p>
+<h3>Umstieg von einer Version vor 1.0</h3>
+<p>Versionen bis 0.9 wurden mit <code>install.sh</code> im Projektordner eingerichtet. Ab Version 1.2 entfernt bereits die Paketinstallation die alten Starter aus dem
+Benutzerordner und stellt die Schreibtisch-Verknüpfung auf das installierte Programm um; Startmenü und Verknüpfung starten danach sofort die neue Version.
+<b>Der Datenordner bleibt unverändert</b> – alle Projekte und Exporte im bisherigen Ordner <code>Daten/</code> sind sofort wieder da.
+Die alten Programmdateien im Projektordner (<code>app/</code>, <code>desktop/</code>, <code>runtime/</code>) werden nicht mehr gebraucht und können gelöscht werden;
+den Ordner <code>Daten/</code> bitte behalten. Das alte <code>uninstall.sh</code> nicht mehr ausführen.</p>
+<h3>Aktualisieren auf eine neue Version</h3>
+<ol>
+  <li>Den Lagerplaner schließen.</li>
+  <li>Das neue Paket genauso installieren wie oben beschrieben (Doppelklick, <span class="ui">Paket installieren</span>). Die alte Version wird dabei ersetzt.</li>
+  <li>Den Lagerplaner starten. Die Versionsnummer steht in der Fußzeile, im Fenstertitel und unter <span class="ui">Hilfe → Über Lagerplaner 3D</span>.</li>
+</ol>
+<p>Projekte und Exporte bleiben unverändert. Ältere Projektdateien werden beim Öffnen automatisch übernommen.</p>
+<div class="note"><p>Ist beim Aktualisieren noch die alte Version geöffnet, holt ein erneuter Start zunächst das offene Fenster nach vorn. Das Programm erkennt das und
+bietet <span class="ui">Neu starten</span> an: Das Projekt wird gespeichert und die neue Version gestartet.</p></div>
+<h3>Programm starten</h3>
+<ul>
+  <li>Über das Startmenü <span class="ui">Büro → Lagerplaner 3D</span>, die Schreibtisch-Verknüpfung oder im Terminal mit <code>lagerplaner3d</code>.</li>
+  <li><code>lagerplaner3d --browser</code> startet bei Bedarf eine Variante im Webbrowser (lokaler Server, gleiche Daten).</li>
+  <li>Startet das Programm nicht, wird automatisch ein zweiter Versuch ohne Sandbox unternommen.</li>
+</ul>
+<h3>Datenordner</h3>
+<p>Projekte und Exporte liegen im Datenordner, standardmäßig <code>~/Lagerplaner3D</code> bzw. bei einem Umstieg im bisherigen Ordner <code>Daten/</code> des
+Projektordners. <span class="ui">Datei → Datenordner wählen …</span> legt einen anderen Ordner fest (z. B. auf einem Netzlaufwerk oder in einem synchronisierten Ordner);
+das Programm startet danach neu. Vorhandene Dateien werden dabei nicht verschoben. Den aktuellen Ordner zeigt <span class="ui">Hilfe → Über Lagerplaner 3D</span>.</p>
+<h3>Deinstallieren</h3>
+<p>Im Terminal <code>sudo apt remove lagerplaner3d</code> oder über die Anwendungsverwaltung. Projekte und Exporte im Datenordner bleiben erhalten.</p>
+
+<!-- ================================================================ 3 -->
+<h2 id="oberflaeche">Die Oberfläche</h2>
+<figure><img src="img/main.jpg" alt=""><figcaption>Hauptfenster mit 3D-Ansicht, Leitfaden, Eigenschaften, Prüfung, Kennzahlen und Animation</figcaption></figure>
+<h3>Aufbau des Hauptfensters</h3>
+<table>
+  <tr><th>Bereich</th><th>Inhalt</th></tr>
+  <tr><td>Kopfleiste</td><td>Projektname (direkt editierbar), Kennzeichnung der aktiven Variante, Werkzeugleiste</td></tr>
+  <tr><td>Linke Leiste</td><td>Reiter <span class="ui">Leitfaden</span> (Planungsschritte), <span class="ui">Katalog</span> (alle Bauteile und Produkte), <span class="ui">Objekte</span> (Liste aller Objekte im Projekt)</td></tr>
+  <tr><td>Ansicht (Mitte)</td><td>3D-Ansicht oder Draufsicht; Objekte auswählen, ziehen, zeichnen</td></tr>
+  <tr><td>Rechte Leiste</td><td>Eigenschaften des gewählten Objekts bzw. der Mehrfachauswahl; ohne Auswahl die Bedienhinweise</td></tr>
+  <tr><td>Untere Leiste</td><td><span class="ui">Prüfung</span> (Fehler, Hinweise, OK-Meldungen), <span class="ui">Kennzahlen</span>, <span class="ui">Animation &amp; Video</span></td></tr>
+  <tr><td>Fußzeile</td><td>Programmversion, © Maximilian Baumbach, Link zum Handbuch, Speicherstatus</td></tr>
+</table>
+<h3>Werkzeugleiste</h3>
+<table>
+  <tr><th>Schaltfläche</th><th>Funktion</th></tr>
+  <tr><td class="ui">Projekte</td><td>Projektübersicht: neues Projekt anlegen, anderes Projekt öffnen (Kapitel 4)</td></tr>
+  <tr><td class="ui">Speichern</td><td>Projekt sofort speichern (<kbd>Strg</kbd>+<kbd>S</kbd>); zusätzlich wird automatisch gespeichert</td></tr>
+  <tr><td class="ui">↶ / ↷</td><td>Rückgängig (<kbd>Strg</kbd>+<kbd>Z</kbd>) und Wiederholen (<kbd>Strg</kbd>+<kbd>Y</kbd>), bis zu 80 Schritte</td></tr>
+  <tr><td class="ui">3D / Draufsicht</td><td>Wechsel zwischen perspektivischer 3D-Ansicht und maßstäblicher Draufsicht von oben</td></tr>
+  <tr><td class="ui">Standard / Hoch</td><td>Darstellungsqualität; „Hoch“ mit Umgebungsverdeckung für Präsentationen, „Standard“ für flüssiges Arbeiten</td></tr>
+  <tr><td class="ui">Auto-Layout</td><td>Regallayout automatisch erzeugen (Kapitel 9)</td></tr>
+  <tr><td class="ui">Regelwerk</td><td>Prüfwerte der Normen ansehen und anpassen (Kapitel 13)</td></tr>
+  <tr><td class="ui">Strategie</td><td>Lagerstrategie FIFO, FEFO, LIFO: Eignung der Regale, Belegungsverlust, FIFO-Seiten (Kapitel 12)</td></tr>
+  <tr><td class="ui">Kommissionierung</td><td>Kommissionierkonzept wählen und berechnen (Kapitel 11)</td></tr>
+  <tr><td class="ui">Auswertung</td><td>Kosten, Flotte &amp; Laden, Simulation, Varianten (Kapitel 14)</td></tr>
+  <tr><td class="ui">Bild</td><td>Hochauflösendes Bild der aktuellen Ansicht exportieren (Kapitel 15)</td></tr>
+  <tr><td class="ui">Ausgaben</td><td>Planbericht, Pläne, Listen und Exporte (Kapitel 16)</td></tr>
+</table>
+<h3>Menüleiste der Desktop-App</h3>
+<table>
+  <tr><th>Menü</th><th>Einträge</th></tr>
+  <tr><td>Datei</td><td>Projektübersicht / Neues Projekt (<kbd>Strg</kbd>+<kbd>N</kbd>), Speichern (<kbd>Strg</kbd>+<kbd>S</kbd>), Bild exportieren (<kbd>Strg</kbd>+<kbd>E</kbd>), Planbericht/Draufsicht/Stückliste, Projektordner öffnen, Exportordner öffnen, Datenordner wählen, Beenden (<kbd>Strg</kbd>+<kbd>Q</kbd>)</td></tr>
+  <tr><td>Bearbeiten</td><td>Rückgängig, Wiederholen, Ausschneiden, Kopieren, Einfügen (an derselben Stelle), Duplizieren – für Objekte bzw. in Eingabefeldern für Text; Regelwerk</td></tr>
+  <tr><td>Ansicht</td><td>3D-Ansicht, Draufsicht, Oberfläche größer/kleiner/Originalgröße, Vollbild (<kbd>F11</kbd>)</td></tr>
+  <tr><td>Hilfe</td><td>Handbuch (<kbd>F1</kbd>), Handbuch als PDF öffnen, Anleitung (LIESMICH), Datenordner anzeigen, Entwicklerwerkzeuge, Über Lagerplaner 3D</td></tr>
+</table>
+<p>Der Fenstertitel zeigt immer Programmversion und Urheberrechtsvermerk. Fenstergröße und -position werden gemerkt. Beim Schließen wird das Projekt automatisch gespeichert.</p>
+<h3>Maus und Tastatur</h3>
+<table>
+  <tr><th>Aktion</th><th>Bedienung</th></tr>
+  <tr><td>Objekt wählen</td><td>Linksklick auf das Objekt oder Eintrag im Reiter <span class="ui">Objekte</span></td></tr>
+  <tr><td>Objekt verschieben</td><td>Objekt mit der linken Maustaste ziehen; es rastet an Nachbarregalen, Gangbreite und Hallenwand ein. <kbd>Alt</kbd> beim Ziehen = ohne Raster</td></tr>
+  <tr><td>Ansicht schieben</td><td>Mittlere Maustaste ziehen oder Linksziehen auf freier Fläche</td></tr>
+  <tr><td>Ansicht drehen</td><td><kbd>Shift</kbd>+mittlere Maustaste oder rechte Maustaste ziehen</td></tr>
+  <tr><td>Zoomen</td><td>Mausrad (zoomt zum Mauszeiger) oder <kbd>+</kbd> / <kbd>−</kbd></td></tr>
+  <tr><td>Ansicht mit der Tastatur verschieben</td><td>Pfeiltasten (mit <kbd>Shift</kbd> weiter) – wenn kein Objekt gewählt ist sowie <b>während des Zeichnens, Platzierens und Ziehens</b>;
+  <kbd>Strg</kbd>+Pfeiltaste verschiebt die Ansicht immer</td></tr>
+  <tr><td>Ansicht am Bildrand mitführen</td><td>beim Zeichnen von Materialfluss, Wegen, Route und Hallenumriss sowie beim Platzieren und Ziehen den Mauszeiger an den Rand der Ansicht führen – die Ansicht wandert in diese Richtung</td></tr>
+  <tr><td>Ansicht mit der Maus verschieben (auch beim Zeichnen)</td><td>mittlere Maustaste ziehen oder <kbd>Leertaste</kbd> gedrückt halten und mit der linken Taste ziehen</td></tr>
+  <tr><td>Mehrfachauswahl</td><td><kbd>Strg</kbd>- oder <kbd>Shift</kbd>-Klick; Rahmen ziehen mit gedrückter <kbd>Strg</kbd>/<kbd>Shift</kbd>; <kbd>Strg</kbd>+<kbd>A</kbd> wählt alles</td></tr>
+  <tr><td>Objekt feinverschieben</td><td>Pfeiltasten bei gewähltem Objekt: 10 cm, mit <kbd>Shift</kbd> 1 m, mit <kbd>Alt</kbd> 1 cm</td></tr>
+  <tr><td>Drehen</td><td><kbd>R</kbd> dreht das gewählte Objekt um 90°</td></tr>
+  <tr><td>Kopieren / Ausschneiden / Einfügen</td><td><kbd>Strg</kbd>+<kbd>C</kbd> / <kbd>Strg</kbd>+<kbd>X</kbd> / <kbd>Strg</kbd>+<kbd>V</kbd> (Einfügen an derselben Stelle)</td></tr>
+  <tr><td>Duplizieren / Löschen</td><td><kbd>Strg</kbd>+<kbd>D</kbd> (versetzt) / <kbd>Entf</kbd></td></tr>
+  <tr><td>Objekt zeigen</td><td><kbd>F</kbd> oder Doppelklick fokussiert die Kamera auf das Objekt</td></tr>
+  <tr><td>Gesamtansicht</td><td><kbd>Pos1</kbd></td></tr>
+  <tr><td>Zeichnen beenden</td><td><kbd>Esc</kbd> (Route, Weg, Polygon, Materialfluss)</td></tr>
+  <tr><td>Handbuch</td><td><kbd>F1</kbd></td></tr>
+</table>
+
+<!-- ================================================================ 4 -->
+<h2 id="projekte">Projekte</h2>
+<h3>Projektübersicht (Startseite)</h3>
+<figure><img src="img/home.jpg" alt=""><figcaption>Startseite mit Projektkarten</figcaption></figure>
+<p>Beim Start erscheint die Projektübersicht. Jede Karte zeigt Vorschaubild, Projektname, Kunde, Datum und Anzahl der Stellplätze.</p>
+<ul>
+  <li><b>Öffnen:</b> Karte anklicken.</li>
+  <li><b>Löschen:</b> <span class="ui">Löschen</span> auf der Karte; nach Rückfrage wird das Projekt in den Unterordner <code>Projekte/_Papierkorb</code> des Datenordners verschoben und kann von dort zurückgeholt werden.</li>
+  <li><b>Umbenennen:</b> Projektname in der Kopfleiste ändern und speichern.</li>
+  <li><b>Importieren:</b> <span class="ui">Projektdatei importieren …</span> lädt eine <code>.lager3d.json</code>-Datei (z. B. von einem anderen Rechner).</li>
+  <li><b>Zwischenstand:</b> Gibt es einen nicht gespeicherten Arbeitsstand, erscheint er als eigene Karte.</li>
+  <li><b>Projektordner öffnen</b> zeigt den Projekte-Ordner im Datenordner; <b>Handbuch</b> öffnet dieses Handbuch.</li>
+</ul>
+<h3>Neues Projekt mit dem Einrichtungs-Assistenten</h3>
+<figure><img src="img/wizard.jpg" alt=""><figcaption>Einrichtungs-Assistent</figcaption></figure>
+<p><span class="ui">Neues Projekt</span> startet den Assistenten. Er fragt auf acht Seiten die Eckdaten ab und legt daraus das Grundgerüst an. Mit
+<span class="ui">Weiter</span> und <span class="ui">Zurück</span> wechseln Sie zwischen den Schritten; alle Angaben lassen sich später ändern.</p>
+<table>
+  <tr><th>Schritt</th><th>Angaben</th></tr>
+  <tr><td>Neues Projekt</td><td>Projektname (Pflicht), Kunde / Firma, Standort</td></tr>
+  <tr><td>1 Halle</td><td>Länge, Breite, Höhe bis Unterkante Binder; Hallenstützen im Raster mit Rastermaß in Länge und Breite</td></tr>
+  <tr><td>2 Regale</td><td>gewünschte Regalarten (Mehrfachauswahl) – der Produktkatalog zeigt danach passende Varianten</td></tr>
+  <tr><td>3 Flurförderzeuge</td><td>Fahrzeugarten und bevorzugte Hersteller (optional) – bestimmen Gangbreiten und Hubhöhen</td></tr>
+  <tr><td>4 Warenein-/ausgang</td><td>Wand und Abstand von der Ecke für WE und WA, wahlweise an denselben Toren; Lage auch per Klick auf die Hallenwand</td></tr>
+  <tr><td>5 Rampe / Ladebrücke</td><td>Art (Ladebrücke, Rolltor ebenerdig, Außenrampe), Anzahl Tore, Rampenhöhe (Hallenboden über Hof), LKW anzeigen, Notausgänge automatisch vorschlagen (max. 35 m Fluchtweg)</td></tr>
+  <tr><td>6 Kommissionierung</td><td>optional: Prinzip, Organisationsform, Wegstrategie, Lagerplatzvergabe, Technik, Aufträge je Tag, Positionen je Auftrag</td></tr>
+  <tr><td>Übersicht</td><td>Zusammenfassung; <span class="ui">Fertig</span> legt Halle, Tore mit LKW, Flächen für WE/WA und Notausgänge an</td></tr>
+</table>
+<h3>Leitfaden</h3>
+<p>Der Reiter <span class="ui">Leitfaden</span> führt in neun Schritten durch die Planung und zeigt den Fortschritt. Erledigte Schritte sind abgehakt; jeder Schritt hat eine
+Schaltfläche, die direkt zur passenden Stelle springt (z. B. <span class="ui">Regale wählen</span> öffnet den Katalog bei den Regalen).</p>
+<ol>
+  <li>Halle &amp; Tore</li><li>Funktionsflächen</li><li>Regale einplanen (auch per Auto-Layout)</li><li>Flurförderzeuge</li><li>Gebäude &amp; Sicherheit</li>
+  <li>Materialfluss aufzeichnen</li><li>Kommissionierung (optional)</li><li>Prüfen</li><li>Präsentieren</li>
+</ol>
+<h3>Speichern und Sicherung</h3>
+<ul>
+  <li>Kurz nach jeder Änderung wird das Projekt automatisch im Datenordner gespeichert (Anzeige rechts in der Fußzeile).</li>
+  <li>Das Vorschaubild auf der Startseite wird beim Speichern mit <kbd>Strg</kbd>+<kbd>S</kbd> und beim automatischen Speichern höchstens jede Minute erneuert.</li>
+  <li>Vor jedem Überschreiben entsteht eine Sicherung <code>.bak</code> der vorherigen Fassung.</li>
+  <li>Zusätzlich wird der Arbeitsstand laufend im Programm zwischengespeichert; nach einem Absturz erscheint er als „Zwischenstand“ auf der Startseite.</li>
+  <li>Beim Schließen des Fensters wird gespeichert.</li>
+</ul>
+
+<!-- ================================================================ 5 -->
+<h2 id="gebaeude">Halle, Gebäude und Sicherheit</h2>
+<h3>Halle</h3>
+<p>Die Halle wird im Assistenten angelegt und in den Eigenschaften bearbeitet (Halle in der Objektliste oder in der Ansicht anklicken).</p>
+<ul>
+  <li><b>Form:</b> Rechteck über Länge und Breite oder frei gezeichnetes <b>Polygon</b> (<span class="ui">Umriss zeichnen</span>, Punkte auf den Boden klicken, <kbd>Esc</kbd> beendet).</li>
+  <li><b>Höhe</b> (Unterkante Binder) – Grundlage für Regalhöhe, Deckenabstand und Auto-Layout.</li>
+  <li><b>Hallenboden über Hof:</b> Rampenhöhe für Ladebrücken; Tore und LKW passen sich an.</li>
+  <li><b>Stützenraster</b> in X und Z. Mit <span class="ui">In Einzelstützen umwandeln</span> werden die Rasterstützen zu einzelnen Objekten, die Sie verschieben, löschen oder ergänzen können (Beton, Stahl HEB, rund; mit Stützenschutz).</li>
+  <li><b>Hallenboden:</b> zulässige Punktlast [kN], Flächenlast [kN/m²], Fußplattengröße und Bodenplatte – für die Prüfung der Bodenbelastung (Kapitel 13.4).</li>
+  <li>Wände und Rolltor ein-/ausblendbar; in der Draufsicht werden Wände und Dach ausgeblendet.</li>
+</ul>
+<h3>DXF-Grundriss als Unterlage</h3>
+<p>Unter <span class="ui">Katalog → Grundriss / CAD</span> lässt sich ein vorhandener CAD-Plan als DXF-Datei importieren (Linien, Polylinien, Bögen, Kreise, Blöcke).
+Die Unterlage wird maßstäblich unter das Modell gelegt; Maßstab, Lage, Drehung, Deckkraft und Sichtbarkeit sind einstellbar. Beim Zeichnen von
+Hallenpolygon, Wänden und Wegen wird an Punkten der Unterlage gefangen.</p>
+<p>DWG-Dateien sind ein geschlossenes Format: bitte im CAD-Programm als DXF speichern oder mit dem kostenlosen ODA File Converter umwandeln.</p>
+<h3>Tore, Ladebrücken und LKW</h3>
+<ul>
+  <li>Arten: Ladebrücke mit Torabdichtung, Rolltor ebenerdig, Außenrampe; Funktion WE, WA oder WE/WA; Breite, Höhe, Rampentiefe.</li>
+  <li>Tore rasten beim Ziehen an der Hallenwand ein.</li>
+  <li>LKW je Tor wählbar: Sattelzug Plane, Sattelzug Koffer, Sattelzug Kühlkoffer (mit Kühlaggregat), Wechselbrücke 7,45 m; abschaltbar.</li>
+</ul>
+<h3>Wände und Türen</h3>
+<ul>
+  <li>Innenwände: Mauerwerk, Brandwand F90, Sandwichpaneel, Gitter-Trennwand, Glaswand – Länge, Höhe, Dicke.</li>
+  <li>Türen und Tore: Notausgang (Panikstange, Rettungszeichen), Tür ein- oder zweiflügelig, Brandschutztür T30, Schnelllauftor, Rolltor (mit Wickelkasten),
+  Feuerschutz-Schiebetor T90; lichte Breite bis 8 m.</li>
+  <li><b>Einbau:</b> Türen und Tore rasten beim Ziehen an der Hallenwand <b>oder an einer Innenwand</b> ein. In einer Innenwand entsteht automatisch eine Öffnung
+  in Breite und Höhe der Tür samt Sturz darüber – schon während des Platzierens und Ziehens, sodass Tür oder Tor in der Wand sichtbar sind. Die Tür öffnet zur Seite, auf der sich der Mauszeiger befindet. Wird die Tür verschoben, gelöscht oder ihre Größe
+  geändert, passt sich die Öffnung an.</li>
+  <li>Wird eine Innenwand verschoben, wandern ihre Türen und Tore mit.</li>
+  <li>Notausgänge in der Außenwand zählen als Ausgang ins Freie für die Fluchtwegprüfung. Eine Tür in einer Innenwand führt nicht ins Freie; das Programm nimmt die Einstellung
+  „Ausgang ins Freie“ dort beim Einsetzen automatisch heraus (in den Eigenschaften wieder änderbar).</li>
+</ul>
+<h3>Wege</h3>
+<p>Wege werden als Linienzug gezeichnet (Punkte klicken, <kbd>Esc</kbd> beendet): <b>Fluchtweg</b>, <b>Fußgängerweg</b>, <b>Fahrweg</b> für Flurförderzeuge
+und <b>Gemeinsamer Verkehrsweg</b> – mit Bodenmarkierung, Richtungspfeilen, Zebrastreifen und Fluchtwegschildern. Breite einstellbar. Die Prüfung
+kontrolliert Mindestbreiten und dass Wege nicht durch Regale, Wände oder Stützen führen.</p>
+<h3>Anfahrschutz und Sicherheitseinrichtungen</h3>
+<ul>
+  <li>Anfahrschutz: Rammschutzbügel, Poller, Leitplanke, Fußgänger-Schutzgeländer, Regal-Endschutz, Eckschutz.</li>
+  <li>Sicherheitseinrichtungen: Feuerlöscher, Wandhydrant, Erste Hilfe, Augendusche, Defibrillator (AED), Sammelplatz, Brandmelder (Handmelder). Sie erscheinen im Flucht- und Rettungsplan.</li>
+</ul>
+<h3>Funktionsflächen</h3>
+<p>Bodenflächen mit Farbe und Beschriftung: Wareneingang, Warenausgang, Bereitstellung, Kommissionierung, Verpackung, Verkehrsweg, Puffer/Leergut,
+Sperrfläche, Büro/Sozial. Regale in Flächen erzeugen einen Hinweis, Regale in Verkehrswegen einen Fehler. Flächen dienen auch als
+Kommissionierbasis und als Standorte im Flucht- und Rettungsplan.</p>
+<h3>Begehbare Bühnen</h3>
+<ul>
+  <li>Bauart: Lagerbühne (freitragend, Stahlstützen) oder Regalbühne (regalgestützt).</li>
+  <li>1 bis 4 Ebenen, Geschosshöhe, Stützraster, Flächenlast (kg/m²), Belag (Gitterrost, Spanplatte, Tränenblech).</li>
+  <li>Haupttreppe an jeder Ecke (Podest- oder gerade Treppe), optional zweite Fluchttreppe gegenüber.</li>
+  <li>Geländer 1,1 m mit Knie- und Fußleiste, offen nur an Treppen und Übergabetoren (Wippschranke/Palettenschleuse oder Schwenktor).</li>
+  <li>Fachbodenregale oben, unten, auf allen Ebenen oder keine; Regaltiefe und Gangbreite einstellbar; Belastungsschild je Ebene.</li>
+  <li>Prüfung: Fluchtweglänge auf der Bühne bis zur Treppe, zweite Treppe bei großen Bühnen, Hinweis auf Statik und Abnahme. Bühnenregale werden in der Kommissionierung berücksichtigt (Kapitel 11.6).</li>
+</ul>
+
+<!-- ================================================================ 6 -->
+<h2 id="regale">Lagersysteme</h2>
+<h3>Katalog</h3>
+<p>Der Reiter <span class="ui">Katalog</span> enthält alle Bauteile, gegliedert nach Gruppen, sowie über 160 vorkonfigurierte Produktvarianten. Ein Objekt
+fügen Sie ein, indem Sie es in die Ansicht ziehen oder anklicken und absetzen (<kbd>Shift</kbd>+Klick setzt mehrere hintereinander). Ein Herstellerfilter
+zeigt nur Modelle bestimmter Hersteller.</p>
+<h3>Regal- und Lagerarten</h3>
+<table>
+  <tr><th>Gruppe</th><th>Arten</th></tr>
+  <tr><td>Paletten</td><td>Palettenregal, Einfahr-/Durchfahrregal (LIFO/FIFO), Einschubregal (Push-back), Paletten-Durchlaufregal, Kanallager mit Palettenshuttle, Verschieberegal, Bodenblocklager</td></tr>
+  <tr><td>Kleinteile und Langgut</td><td>Fachboden-/Weitspannregal, Behälter-Durchlaufregal, Kragarmregal, Wabenregal (Langgut-Kassetten), Rollregal/Archiv-Verschiebeanlage, Hängewarenlager</td></tr>
+  <tr><td>Automatisch</td><td>Hochregallager mit Regalbediengeräten (bis 50 m, ein-/doppeltief, I-Punkt), Automatisches Kleinteilelager (Shuttle/Miniload), Würfellager (Grid mit Robotern), ACR-Behälterlager, Vertikallift/Paternoster, Horizontal-Karussell</td></tr>
+  <tr><td>Fördertechnik</td><td>Rollenbahn, Kettenförderer, Behälter- und Gurtförderer</td></tr>
+  <tr><td>Arbeitsstationen</td><td>Packtisch, Ware-zur-Person-Arbeitsplatz, Palettierroboter, Palettenwickler (5 Bauarten, siehe 6.4), Taschensorter, Ladeplatz Flurförderzeuge, Kontroll-/Wiegeplatz</td></tr>
+</table>
+<h3>Parameter am Beispiel Palettenregal</h3>
+<table>
+  <tr><th>Parameter</th><th>Bedeutung</th></tr>
+  <tr><td>Felder, Feldbreite</td><td>Anzahl Regalfelder und lichte Traversenlänge</td></tr>
+  <tr><td>Länge vorgeben</td><td>gewünschte Regallänge in Metern – die Felder werden passend berechnet</td></tr>
+  <tr><td>Rahmentiefe, Rahmenhöhe</td><td>Abmessungen der Regalrahmen</td></tr>
+  <tr><td>Doppelregal, Längsfuge</td><td>Rücken an Rücken mit Fuge (Brandschutz/Sprinkler)</td></tr>
+  <tr><td>Lagerebenen</td><td>Anzahl Ebenen einschließlich Boden; die Ebenen werden gleichmäßig auf die Rahmenhöhe verteilt</td></tr>
+  <tr><td>Ladungsträger, Höhe, Gewicht</td><td>Euro 800×1200 längs, Industrie 1000×1200, Euro quer; Höhe und Gewicht der Ladeeinheit</td></tr>
+  <tr><td>Anfahrschutz, Paletten anzeigen, Belegungsgrad</td><td>Darstellung und Sicherheit</td></tr>
+</table>
+<p>Alle anderen Lagersysteme haben entsprechende Parameter (z. B. Kanaltiefe, Arme je Seite, Gassen, Roboteranzahl). Änderungen wirken sofort beim Tippen.</p>
+<h3>Palettenwickler</h3>
+<figure><img src="img/wrapper.jpg" alt=""><figcaption>Ringwickler mit Rollenbahn, Schutzzaun und Deckblattauflage, dahinter ein Dreharmwickler</figcaption></figure>
+<p>Palettenwickler sichern Ladeeinheiten mit Stretchfolie für den Versand. Sie stehen im Katalog unter <span class="ui">Arbeitsstationen</span>.</p>
+<table>
+  <tr><th>Bauart</th><th>typische Leistung</th><th>Einsatz</th></tr>
+  <tr><td>Drehteller</td><td>ca. 30 Paletten/h</td><td>Standard; Palette steht auf dem Drehteller, Beladen mit Stapler</td></tr>
+  <tr><td>Drehteller mit Auffahrrampe</td><td>ca. 25 Paletten/h</td><td>flacher Teller, Beladen mit dem Handhubwagen</td></tr>
+  <tr><td>Dreharm (Rotationsarm)</td><td>ca. 40 Paletten/h</td><td>Palette steht still, der Arm dreht – schwere, hohe oder instabile Ladungen</td></tr>
+  <tr><td>Ringwickler vollautomatisch</td><td>ca. 90 Paletten/h</td><td>automatisierte Linien mit Rollenbahn-Ein- und Auslauf, Schutzzaun</td></tr>
+  <tr><td>Wickelroboter mobil</td><td>ca. 15 Paletten/h</td><td>akkubetrieben, umfährt die abgestellte Palette; ohne feste Stellfläche</td></tr>
+</table>
+<p><b>Einstellungen:</b> Drehteller-Ø bzw. Ringgröße, maximale Ladehöhe, Folienvorstreckung (Bremsrolle ca. 50 %, Motorvorstreckung 250 % oder 400 % – bestimmt den
+Folienverbrauch), Ausstattung (Rollenbahn Ein-/Auslauf, Deckblattauflage, Waage, Etikettierer, Schutzzaun), Leistung in Paletten je Stunde (0 = typischer Wert der Bauart)
+und Paletten je Tag (0 = aus dem Materialfluss).</p>
+<p><b>Bedarf:</b> Ohne eigene Angabe zählt das Programm die Mengen aller Materialflüsse, die an einem Warenausgang (Tor mit WA oder Fläche Warenausgang) enden.
+Daraus und aus Leistung und Betriebszeit (Schichtmodell aus <span class="ui">Auswertung → Flotte &amp; Laden</span>, 85 % Verfügbarkeit) ergeben sich Auslastung und
+benötigte Zahl der Wickler; reicht die Kapazität nicht, meldet die Prüfung, wie viele Wickler fehlen.</p>
+<p><b>Prüfung:</b></p>
+<ul>
+  <li>vollautomatische Wickler und Fördertechnik-Ein-/Auslauf ohne Schutzzaun (DIN EN 415-6, EN ISO 13857),</li>
+  <li>Anfahrseite nicht frei – mindestens die Arbeitsgangbreite der Stapler im Plan, bei der Rampenausführung 2 m für den Hubwagen,</li>
+  <li>Hindernisse im Drehbereich der Ladung, verstellter Ein- oder Auslauf der Rollenbahn,</li>
+  <li>weniger als 0,5 m Abstand zu Verkehrswegen (ASR A1.8), Hinweise zum Arbeitsbereich des Wickelroboters und zu Ladehöhen über 2,6 m.</li>
+</ul>
+<p><b>Kosten:</b> Richtpreise je Bauart und Ausstattung in der Investition; Stretchfolie (Verbrauch je Palette nach Vorstreckung × Paletten je Jahr × Folienpreis, Standard
+2,40 €/kg) und Energie in den Betriebskosten. Abschnitt „Palettenwickler“ im Planbericht.</p>
+<h3>Einrasten und Gangbreite</h3>
+<p>Beim Ziehen rasten Regale an Nachbarregalen (Rücken an Rücken oder auf Gangbreite), an der Hallenwand und im 5-cm-Raster ein. Die Gangbreite
+ergibt sich aus der Arbeitsgangbreite (Ast) der Fahrzeuge im Projekt. Live-Abstände zeigen beim Ziehen die Maße zu Nachbarobjekten.
+<kbd>Alt</kbd> schaltet das Einrasten ab.</p>
+
+<!-- ================================================================ 7 -->
+<h2 id="fahrzeuge">Flurförderzeuge</h2>
+<h3>Fahrzeugarten</h3>
+<p>Frontstapler (bis 8 t, Drei- und Vierrad), Schubmaststapler, Schmalgangstapler (Man-up/Man-down), Hochhubwagen, Elektro-Hubwagen,
+Horizontal- und Vertikal-Kommissionierer, Mehrwege-/Seitenstapler, Teleskopstapler, Routenzug (1–6 Anhänger) und Unterfahr-AMR.</p>
+<h3>Herstellermodelle</h3>
+<p>80 Modelle von Linde, STILL (KION), Toyota/BT und Jungheinrich mit Tragfähigkeit, Hubhöhe, Arbeitsgangbreite und Antrieb. Jedes Modell ist
+gekennzeichnet als <b>„Datenblatt“</b> (Maße aus veröffentlichtem Datenblatt) oder <b>„Richtwert“</b> (typischer Wert der Baureihe). Die 3D-Modelle
+sind herstellerneutral gestaltet (ohne Logos).</p>
+<h3>Parameter</h3>
+<ul>
+  <li>Tragfähigkeit, Hubhöhe, Arbeitsgangbreite (Ast), Geschwindigkeit, Antrieb (Li-Ion, Blei-Säure, Treibgas, Diesel, Brennstoffzelle).</li>
+  <li>Autonom (FTF/AMR, mit Sensorik dargestellt), Fahrer anzeigen (bei autonomen Fahrzeugen automatisch aus), Farbe.</li>
+  <li>Hubgerüst automatisch als Duplex oder Triplex/Quad mit Vollfreihub, je nach Hubhöhe.</li>
+</ul>
+<h3>Fahraufträge</h3>
+<p>In den Eigenschaften eines Fahrzeugs: <span class="ui">Route zeichnen</span>, dann Wegpunkte auf den Boden klicken und mit <kbd>Esc</kbd> beenden. Am Ziel fährt
+das Fahrzeug zum nächsten Regal, hebt auf die Einlagerhöhe (automatisch oder vorgegeben), setzt die Palette ab und fährt zurück.
+<span class="ui">▶ Abspielen</span> zeigt den Auftrag; <span class="ui">Fahraufträge abspielen</span> in der unteren Leiste spielt alle Routen gleichzeitig.</p>
+
+<!-- ================================================================ 8 -->
+<h2 id="bearbeiten">Objekte bearbeiten</h2>
+<h3>Eigenschaften</h3>
+<p>Die rechte Leiste zeigt alle Parameter des gewählten Objekts: Name, Lage (X, Z), Drehung und die typabhängigen Werte. Darunter stehen
+Kennwerte (z. B. Stellplätze, Fachböden, Grundfläche) und Aktionen wie <span class="ui">Duplizieren</span> und <span class="ui">Löschen</span>.</p>
+<h3>Kopieren, Ausschneiden und Einfügen</h3>
+<p>Einzelne Objekte oder eine Mehrfachauswahl lassen sich kopieren und <b>an derselben Stelle</b> wieder einfügen – zum Beispiel eine Wand, die danach mit den
+Pfeiltasten oder der Maus an ihren Platz geschoben wird.</p>
+<table>
+  <tr><th>Befehl</th><th>Taste</th><th>Wirkung</th></tr>
+  <tr><td>Kopieren</td><td><kbd>Strg</kbd>+<kbd>C</kbd></td><td>gewählte Objekte in die Zwischenablage</td></tr>
+  <tr><td>Ausschneiden</td><td><kbd>Strg</kbd>+<kbd>X</kbd></td><td>kopieren und aus dem Plan entfernen</td></tr>
+  <tr><td>Einfügen</td><td><kbd>Strg</kbd>+<kbd>V</kbd></td><td>Kopie mit gleichen Eigenschaften an derselben Stelle einfügen; die Kopie ist danach ausgewählt</td></tr>
+  <tr><td>Duplizieren</td><td><kbd>Strg</kbd>+<kbd>D</kbd></td><td>Kopie versetzt neben das Original setzen</td></tr>
+</table>
+<p>Die Befehle stehen auch in den Eigenschaften (<span class="ui">Kopieren</span>, <span class="ui">Einfügen</span>, <span class="ui">Duplizieren</span>) und im Menü
+<span class="ui">Bearbeiten</span>. In Eingabefeldern kopieren dieselben Tasten wie gewohnt Text. Die Zwischenablage bleibt beim Wechsel in ein anderes Projekt erhalten –
+so lassen sich Objekte zwischen Projekten übertragen. Eine Tür, die mit ihrer Wand kopiert wird, sitzt in der Kopie wieder in der Wand.</p>
+<h3>Mehrfachauswahl</h3>
+<ul>
+  <li>Auswahl mit <kbd>Strg</kbd>/<kbd>Shift</kbd>-Klick oder Rahmen; gemeinsam verschieben (mit Einrasten), drehen, duplizieren, löschen.</li>
+  <li><b>Ausrichten</b> am Hauptobjekt: links, rechts, oben, unten, Mitte.</li>
+  <li><b>Abstände</b> auf Gangbreite setzen oder gleichmäßig verteilen.</li>
+  <li><b>Gemeinsame Werte:</b> Parameter für alle gleichartigen Objekte der Auswahl gleichzeitig ändern.</li>
+</ul>
+<h3>Rückgängig und Wiederholen</h3>
+<p>Jede Änderung ist mit <kbd>Strg</kbd>+<kbd>Z</kbd> rückgängig zu machen (bis zu 80 Schritte) und mit <kbd>Strg</kbd>+<kbd>Y</kbd> wiederherzustellen –
+auch Auto-Layout, Varianten und Fahrzeugergänzungen.</p>
+
+<!-- ================================================================ 9 -->
+<h2 id="autolayout">Auto-Layout</h2>
+<figure><img src="img/auto.jpg" alt=""><figcaption>Auto-Layout mit Vorschau, Kennzahlen und Hinweisen</figcaption></figure>
+<h3>Zweck</h3>
+<p><span class="ui">Auto-Layout</span> erzeugt aus Stellplatzbedarf, Fahrzeug und Halle ein vollständiges Regallayout: Regalreihen, Arbeitsgänge, Hauptgänge
+an den Stirnseiten, Quergänge und eine Vorzone an der Torseite. Die Vorschau aktualisiert sich bei jeder Eingabe. Das Ergebnis ist ein Vorschlag, der
+danach wie gewohnt geprüft und von Hand verfeinert wird.</p>
+<h3>Eingaben</h3>
+<table>
+  <tr><th>Feld</th><th>Bedeutung</th></tr>
+  <tr><td>Regalart</td><td>Palettenregal oder Fachbodenregal</td></tr>
+  <tr><td>Stellplatzbedarf</td><td>benötigte Palettenstellplätze bzw. Fachböden; 0 = Halle so weit wie möglich füllen</td></tr>
+  <tr><td>Fahrzeug</td><td>ein Fahrzeug aus dem Plan (mit seinen Daten, z. B. Herstellermodell) oder ein Fahrzeugtyp mit Standardwerten; bestimmt Gangbreite und Hubhöhe</td></tr>
+  <tr><td>Ladungsträger, Höhe, Gewicht</td><td>Palettenregal: daraus Feldbreite, Rahmentiefe und Ebenenteilung</td></tr>
+  <tr><td>max. Ebenen</td><td>Obergrenze der Lagerebenen; 0 = automatisch nach Hubhöhe und Hallenhöhe</td></tr>
+  <tr><td>Feldbreite, Fachtiefe, Höhe, Fachböden, Gangbreite manuell</td><td>Fachbodenregal</td></tr>
+  <tr><td>Ausrichtung der Reihen</td><td>automatisch (meiste Plätze), längs oder quer zur Halle</td></tr>
+  <tr><td>Vorzone an, Tiefe Vorzone</td><td>Seite der Bereitstellungsfläche (automatisch die Seite mit den meisten Toren) und ihre Tiefe</td></tr>
+  <tr><td>Hauptgang, Quergang alle … m, Quergangbreite</td><td>0 = automatisch; Quergänge verkürzen Flucht- und Fahrwege</td></tr>
+  <tr><td>Abstand zur Wand, Zuschlag Arbeitsgang</td><td>Wandabstand (Standard 0,6 m hinter den Randstützen) und Sicherheitszuschlag auf die Ast</td></tr>
+  <tr><td>Einzelreihen an den Wänden, Hauptgang an beiden Stirnseiten</td><td>Anordnung</td></tr>
+  <tr><td>Übernahme</td><td>vorhandene Regale ersetzen, Fahrzeug ergänzen (falls keines in den Gang passt), Vorzone als Fläche anlegen</td></tr>
+</table>
+<h3>Rechenweg</h3>
+<ol>
+  <li><b>Regalmaße:</b> Für Palettenregale wird die größte Ebenenzahl gewählt, bei der die oberste Traverse höchstens auf Hubhöhe des Fahrzeugs liegt und Ladegut plus Deckenabstand unter die Hallenhöhe passt; die Freimaße nach DIN EN 15620 werden eingehalten. Die Feldbreite ergibt sich aus drei (bzw. zwei) Paletten und dem seitlichen Freimaß.</li>
+  <li><b>Querschnitt:</b> Aus Doppelreihen, Einzelreihen an der Wand und Arbeitsgängen wird die Folge mit den meisten Regalseiten gesucht.</li>
+  <li><b>Längsrichtung:</b> Hauptgänge an den Stirnseiten und Quergänge im gewählten Abstand teilen die Reihen in Blöcke.</li>
+  <li><b>Feldgenaue Belegung:</b> Felder, die eine Hallenstütze, Wand, Tür (mit 1,5 m Vorfläche), einen Weg oder eine Fläche schneiden, werden ausgelassen; der Reihenversatz wird optimiert, damit möglichst wenig Felder verloren gehen.</li>
+  <li><b>Bedarf:</b> Ist ein Stellplatzbedarf angegeben, werden die Regale von der Vorzone aus nach hinten belegt, bis der Bedarf gedeckt ist.</li>
+</ol>
+<h3>Alternativen und Varianten</h3>
+<p>Unter der Vorschau steht ein Vergleich mit anderen Fahrzeugen (Frontstapler, Schubmaststapler, Schmalgangstapler und die Fahrzeuge im Plan):
+Gangbreite, Ebenen, maximale Stellplätze und Regale. <span class="ui">wählen</span> übernimmt ein Fahrzeug in die Eingaben.
+<span class="ui">Alle als Varianten anlegen und vergleichen</span> erzeugt für jedes Fahrzeug eine Layoutvariante (Kapitel 14.4).</p>
+<h3>Übernehmen</h3>
+<p><span class="ui">Layout übernehmen</span> setzt die Regale (und auf Wunsch Vorzone und Fahrzeug) ins Projekt. Fahrzeuge, die im neuen Layout stehen
+würden, werden in die Vorzone verschoben. Mit <kbd>Strg</kbd>+<kbd>Z</kbd> ist der vorherige Stand sofort wiederhergestellt.</p>
+
+<!-- ================================================================ 10 -->
+<h2 id="materialfluss">Materialfluss</h2>
+<h3>Flüsse zeichnen</h3>
+<p>Im Katalog <span class="ui">Materialfluss</span> wählen und den Weg als Linienzug auf den Boden klicken; Anfang und Ende fangen an Toren, Flächen und
+Regalstirnseiten. <kbd>Esc</kbd> beendet. Die Pfeilbreite richtet sich nach der Menge.</p>
+<h3>Eigenschaften</h3>
+<ul>
+  <li>Bezeichnung, Menge je Tag, Einheit (Paletten, Behälter, Pakete, Gitterboxen, Langgut-Bunde), Farbe.</li>
+  <li><b>Flurförderzeug:</b> das Fahrzeug, das den Fluss fährt – Grundlage für Flottenbedarf und Simulation.</li>
+</ul>
+<h3>Auswertung und Animation</h3>
+<p>Für jeden Fluss werden Weglänge, Fahrstrecke je Tag und ein Fahrzeit-Richtwert berechnet; die Summe erscheint in den Kennzahlen und im Planbericht.
+<span class="ui">Materialfluss abspielen</span> lässt die zugeordneten Fahrzeuge ihre Flüsse fahren: beladen hin, Absetzen (auch in Regalebenen), leer zurück.
+Flüsse ohne Fahrzeug werden als bewegte Paletten gezeigt.</p>
+
+<!-- ================================================================ 11 -->
+<h2 id="kommissionierung">Kommissionierung</h2>
+<figure><img src="img/pick.jpg" alt=""><figcaption>Dialog Kommissionierung mit Strategievergleich</figcaption></figure>
+<h3>Überblick</h3>
+<p>Die Kommissionierung ist optional. Sie wird im Assistenten (Schritt 7) oder über <span class="ui">Kommissionierung</span> eingerichtet. Das Programm erkennt
+Gänge und Lagerplätze aus den manuellen Regalen (Fachboden-, Durchlauf-, Paletten-, Kragarmregal u. a.) und rechnet für jede Strategie Weg, Zeit und
+Personalbedarf auf Ihrem Layout.</p>
+<h3>Strategien</h3>
+<table>
+  <tr><th>Gruppe</th><th>Auswahl</th></tr>
+  <tr><td>Prinzip</td><td>Person-zur-Ware, Ware-zur-Person, Automatisch/Roboter</td></tr>
+  <tr><td>Kommissioniereinheit</td><td>Vollpalette, Lage, Karton (Case Picking), Stück (Piece Picking) – mehrere wählbar</td></tr>
+  <tr><td>Organisationsform</td><td>auftragsweise, Batch/Multi-Order, Cluster-Picking, zweistufig mit Sortierung (Put-to-Wall), Zonen Pick &amp; Pass, Zonen parallel, Wellenkommissionierung, Pick &amp; Pack</td></tr>
+  <tr><td>Wegstrategie</td><td>Schleife (S-Shape), Stichgang (Return), Mittelpunkt (Midpoint), größte Lücke (Largest Gap), <b>Optimiert (Touroptimierung)</b>, Bestwert</td></tr>
+  <tr><td>Lagerplatzvergabe</td><td>ABC nach Wegnähe, ABC gangweise, ABC am Ganganfang, chaotisch</td></tr>
+  <tr><td>Technik</td><td>Pick-by-Paper, Scan (MDE), Voice, Light, Vision, Put-to-Light – mit Greifzeit und typischer Fehlerquote</td></tr>
+  <tr><td>Fortbewegung</td><td>zu Fuß mit Wagen, Horizontal-Kommissionierer, Vertikal-Kommissionierer (Mann-oben), Routenzug</td></tr>
+  <tr><td>Kommissionierbasis</td><td>automatisch (Fläche Kommissionierung, Verpackung, WA oder Bereitstellung) oder eine gewählte Fläche</td></tr>
+</table>
+<p>Zu jeder Auswahl zeigt der Dialog eine Beschreibung mit Vor- und Nachteilen und dem typischen Einsatzbereich.</p>
+<h3>Ergebnisse</h3>
+<ul>
+  <li><b>Wegstrategien:</b> Weg je Auftrag, Vergleich zur kürzesten Strategie, Wegzeit.</li>
+  <li><b>Organisationsformen:</b> Weg und Zeit je Auftrag, Positionen je Stunde und Mitarbeiter, benötigte Mitarbeiter je Schicht.</li>
+  <li><b>Ware-zur-Person / Roboter:</b> Anzahl Arbeitsplätze bzw. Roboterzellen.</li>
+  <li>Unter <span class="ui">Mengengerüst und Zeitwerte</span> lassen sich Aufträge je Tag, Positionen je Auftrag, Schichten, Leistungsgrad, Basis-, Sortier-, Pack- und Übergabezeiten, Batchgröße, Zonen, ABC-Verteilung und Bühnenwerte anpassen.</li>
+  <li><span class="ui">ABC-Zonen und Tour im Modell zeigen</span> färbt die Plätze (grün A, gelb B, rot C) und zeigt eine Beispieltour mit Pfeilen und Pickpunkten; <span class="ui">Tour abspielen</span> lässt einen Kommissionierer mit Wagen die Tour laufen.</li>
+</ul>
+<h3>Touroptimierung</h3>
+<p>Die Wegstrategie <b>Optimiert</b> berechnet für jeden Auftrag die kürzeste Rundtour von der Basis über alle Pickplätze und zurück. Abstände werden entlang
+der Gänge und über die Quergänge gemessen. Die Tour entsteht nach dem Verfahren „Nächster Nachbar“ und wird mit 2-opt verbessert, bis keine
+Vertauschung mehr kürzer ist. Das entspricht der Wegoptimierung eines Lagerverwaltungssystems. <b>Bestwert</b> nimmt je Auftrag die kürzeste aller Strategien.</p>
+<h3>Mehrblock-Layouts mit Quergängen</h3>
+<p>Lücken längs der Gänge, die in allen Regalzeilen mindestens 1 m frei sind, werden als <b>Quergänge</b> erkannt; das Layout gilt dann als Mehrblock-Layout.
+Die Touroptimierung nutzt diese Quergänge. Die klassischen Strategien S-Shape, Return, Midpoint und Largest Gap rechnen in ihrer bekannten Form
+über die ganze Ganglänge. Die Prüfung weist darauf hin, wenn in einem Mehrblock-Layout eine klassische Strategie gewählt ist.</p>
+<h3>Kommissionierung auf Bühnen</h3>
+<p>Bühnen mit Fachbodenregalen werden als zusätzliche Lagerplätze je Ebene berücksichtigt. Der Weg zu einem Pick auf der Bühne besteht aus dem Weg
+zur Treppe, dem Treppensteigen (Wegäquivalent je Meter Höhe, Standard 3 m), dem Weg auf der Ebene und einem Zeitzuschlag je Besuch (Standard 20 s, z. B.
+Wagen abstellen und Behälter mitnehmen). Bei der Lagerplatzvergabe „ABC nach Wegnähe“ landen Schnelldreher dadurch unten, Langsamdreher oben. In
+der 3D-Darstellung stehen Pickpunkte auf Bühnen in Ebenenhöhe über der Treppe.</p>
+<h3>Eigene Artikel- und Auftragsdaten (CSV-Import)</h3>
+<ol>
+  <li>Im Dialog <span class="ui">CSV importieren …</span> wählen. Möglich sind Auftragspositionen (Auftragsnummer, Artikelnummer, Menge, Datum) und/oder ein Artikelstamm mit Zugriffen.</li>
+  <li>Excel-Export „CSV (Trennzeichen-getrennt)“, Semikolon, Komma, Tab oder Senkrechtstrich; UTF-8 oder Windows-1252; Dezimalkomma. Spaltennamen werden erkannt; <span class="ui">Vorlage speichern</span> liefert ein Beispiel.</li>
+  <li>Ergebnis: ABC-Analyse mit Lorenzkurve, XYZ-Analyse (Schwankung der Tagesmengen), Positionen je Auftrag, Aufträge je Tag.</li>
+  <li>Die Artikel werden nach Zugriffen auf die Fächer verteilt, die Wegberechnung läuft mit echten Aufträgen. Fehlen Fächer, nennt das Programm die Anzahl zusätzlich nötiger Regale.</li>
+</ol>
+<p>Gespeichert werden bis zu 30 000 Artikel und eine Stichprobe von 3 000 Aufträgen im Projekt.</p>
+
+<!-- ================================================================ Lagerstrategien -->
+<h2 id="strategie">Lagerstrategien (FIFO, FEFO, LIFO)</h2>
+<figure><img src="img/strategy.jpg" alt=""><figcaption>Dialog Lagerstrategie mit Eignung der Regale und Belegungsverlust</figcaption></figure>
+<h3>Zweck</h3>
+<p>Die Lagerstrategie legt fest, in welcher Reihenfolge eingelagerte Einheiten wieder ausgelagert werden. Sie entscheidet, welche Regalarten geeignet sind,
+wie viele Stellplätze tatsächlich nutzbar sind und von welcher Seite Kanalregale bedient werden. <span class="ui">Strategie</span> in der Werkzeugleiste öffnet den Dialog.</p>
+<table>
+  <tr><th>Strategie</th><th>Bedeutung</th><th>Typisch für</th></tr>
+  <tr><td><b>FIFO</b> – First in, first out</td><td>Was zuerst eingelagert wurde, wird zuerst ausgelagert</td><td>die meisten Waren; verhindert Überalterung (Standard)</td></tr>
+  <tr><td><b>FEFO</b> – First expired, first out</td><td>die Charge mit dem frühesten Mindesthaltbarkeits- bzw. Verfallsdatum zuerst</td><td>Lebensmittel, Pharma, Chemie, Klebstoffe</td></tr>
+  <tr><td><b>LIFO</b> – Last in, first out</td><td>die zuletzt eingelagerte Einheit zuerst</td><td>nicht verderbliche, gleichartige Ware: Baustoffe, Schüttgut, Leergut</td></tr>
+  <tr><td><b>beliebig</b></td><td>keine Reihenfolge vorgeschrieben, das Lagerverwaltungssystem wählt den Platz</td><td>Ersatzteile, Ware ohne Chargenbezug</td></tr>
+</table>
+<h3>Zugriffsart der Regale</h3>
+<table>
+  <tr><th>Zugriff</th><th>Regale</th><th>Eignung</th></tr>
+  <tr><td>direkt</td><td>Palettenregal, Fachboden-, Kragarm-, Verschiebe-, Wabenregal, HRL einfachtief, AKL, Würfel- und Behälterlager</td><td>jede Strategie, kein Belegungsverlust</td></tr>
+  <tr><td>FIFO-Kanal</td><td>Paletten-Durchlaufregal, Durchfahrregal, Shuttle-Kanallager „FIFO (beidseitig)“, Behälter-Durchlaufregal</td><td>FIFO und FEFO; Beschickung hinten, Entnahme vorn – auf beiden Seiten ist ein Bediengang nötig</td></tr>
+  <tr><td>LIFO-Kanal</td><td>Einfahrregal, Einschubregal (Push-back), Shuttle-Kanallager „LIFO (einseitig)“, Bodenblocklager, HRL doppeltief</td><td>LIFO; FIFO/FEFO nur, wenn jeder Kanal genau eine Charge enthält und vor der Neubelegung geleert wird</td></tr>
+</table>
+<p>Die Strategie gilt für das ganze Projekt und lässt sich in der Tabelle des Dialogs je Regal abweichend einstellen. Bei FIFO-Regalen wählt die Eigenschaft
+<span class="ui">Beschickungsseite (FIFO)</span>, ob von der Rück- oder der Vorderseite eingelagert wird; in der 3D-Ansicht stehen „Beschickung“ und „Entnahme“ am Boden vor den Seiten.</p>
+<h3>Prüfungen</h3>
+<ul>
+  <li><b>Regalart passt nicht:</b> LIFO-Kanal bei FIFO/FEFO (Hinweis) und FIFO-Kanal bei LIFO (Hinweis).</li>
+  <li><b>FIFO-Seiten zugestellt:</b> Vor Beschickungs- und Entnahmeseite muss ein Bediengang frei sein – mindestens die kleinste Arbeitsgangbreite der Fahrzeuge im Plan, bei Behälter-Durchlaufregalen 1,0 m. Stehen dort ein Regal, ein Bauteil oder die Hallenwand, meldet die Prüfung einen Fehler.</li>
+  <li><b>Materialfluss über die falsche Seite:</b> Endet ein Fluss (Einlagerung) an der Entnahmeseite eines FIFO-Regals oder beginnt er (Auslagerung) an der Beschickungsseite, nennt die Prüfung den Umweg in Metern.</li>
+  <li><b>Belegungsverlust:</b> Anteil der Palettenplätze in Kanallagern, die im Mittel nicht nutzbar sind.</li>
+</ul>
+<h3>Belegungsverlust in Kanallagern</h3>
+<p>In einem Kanal liegt immer nur ein Artikel bzw. eine Charge. Der gerade angebrochene Kanal ist im Mittel nur halb belegt; je Artikel bzw. Charge gehen
+deshalb im Mittel (Kanaltiefe − 1) / 2 Plätze verloren. Bei Einfahrregalen zählt die ganze Gasse über alle Ebenen als ein Kanal, weil die vorderen Paletten
+den Zugang versperren. Die Eingabe <span class="ui">Kanäle je Charge Ø</span> beschreibt, wie viele Kanäle eine Charge im Mittel füllt (1 = jede Charge in einem
+eigenen Kanal, ungünstigster Fall). Je größer die Mengen je Charge, desto kleiner der Verlust.</p>
+<p>Die nutzbaren Stellplätze erscheinen in den Kennzahlen („nutzbar … Kanalverlust“), im Variantenvergleich und im Planbericht. Das Auto-Layout erzeugt
+selektive Regale mit direktem Zugriff – dort gibt es keinen Verlust.</p>
+<h3>Materialfluss, Flotte und Simulation</h3>
+<p>An FIFO-Regalen wird immer hinten (Beschickungsseite) eingelagert und vorn (Entnahmeseite) ausgelagert. Ist ein Fluss an der falschen Seite gezeichnet,
+rechnen Flottenbedarf und Simulation automatisch mit dem richtigen Weg um das Regal herum (Wegsuche um Hindernisse). <span class="ui">Flüsse in der Zeichnung anpassen</span>
+übernimmt diesen Weg in die Zeichnung, damit auch die Animation „Materialfluss abspielen“ ihn zeigt.</p>
+<h3>Chargen und Mindesthaltbarkeit aus eigenen Daten</h3>
+<p>Der CSV-Import der Kommissionierung erkennt zusätzlich die Spalten <b>Charge</b> (auch Los, Batch, Lot) und <b>MHD</b> (auch Mindesthaltbarkeit, Verfallsdatum,
+Best before). Daraus zeigt der Dialog die mittlere Zahl der Chargen je Artikel und den Anteil der Artikel mit Datum und empfiehlt bei MHD-Ware FEFO.</p>
+
+<!-- ================================================================ 12 -->
+<h2 id="pruefung">Prüfung und Regelwerk</h2>
+<h3>Laufende Prüfung</h3>
+<p>Die Leiste <span class="ui">Prüfung</span> wird nach jeder Änderung aktualisiert. Fehler (rot ×) müssen behoben werden, Hinweise (gelb !) sind zu prüfen,
+grüne Haken bestätigen eingehaltene Werte. Die Kopfzeile zählt Fehler und Hinweise.</p>
+<h3>Geprüfte Punkte</h3>
+<table>
+  <tr><th>Thema</th><th>Prüfung</th><th>Grundlage</th></tr>
+  <tr><td>Gangbreite</td><td>Gang zwischen Regalen gegen Arbeitsgangbreite (Ast) jedes Fahrzeugs</td><td>Herstellerangabe</td></tr>
+  <tr><td>Schmalgang</td><td>Sicherheitsabstand Fahrzeug–Regal je Seite unter 0,5 m → Personenschutz erforderlich</td><td>DGUV Regel 108-007, DGUV Information 208-030</td></tr>
+  <tr><td>Manuelle Gänge</td><td>Mindestbreite bei Handbedienung</td><td>ASR A1.8</td></tr>
+  <tr><td>Freimaße</td><td>seitlicher und vertikaler Freiraum in Palettenregalen je Traversenhöhe</td><td>DIN EN 15620</td></tr>
+  <tr><td>Anfahrschutz, Belastung</td><td>Anfahrschutz an Stirnseiten, Belastungsschilder</td><td>DIN EN 15635</td></tr>
+  <tr><td>Fluchtwege</td><td>Luftlinie zum nächsten Notausgang (Standard 35 m), Anzahl und Breite der Notausgänge, Breite und Ende gezeichneter Fluchtwege</td><td>ASR A2.3</td></tr>
+  <tr><td>Verkehrswege</td><td>Fußwege ≥ 0,875 m, Fahrwege Fahrzeugbreite + 1,0 m, gemeinsame Wege + 1,75 m; keine Hindernisse im Weg</td><td>ASR A1.8</td></tr>
+  <tr><td>Brandschutz</td><td>Feuerlöscher vorhanden, Abstand Ladegut zur Decke/Sprinkler</td><td>ASR A2.2, Brandschutzkonzept</td></tr>
+  <tr><td>Hubhöhe</td><td>oberste Lagerebene gegen Hubhöhe der Fahrzeuge</td><td>Herstellerangabe</td></tr>
+  <tr><td>Kollisionen</td><td>Überschneidungen, Hallenstützen, Lage außerhalb der Halle, Regale in Flächen/Verkehrswegen</td><td>–</td></tr>
+  <tr><td>Bühnen</td><td>Fluchtweg bis zur Treppe, zweite Treppe, Geländer, Statik</td><td>ASR A2.1, DIN EN ISO 14122-3</td></tr>
+  <tr><td>Bodenbelastung</td><td>Last je Regalfuß und Flächenlast gegen zulässige Werte des Hallenbodens</td><td>Bodengutachten</td></tr>
+  <tr><td>Palettenwickler</td><td>Schutzzaun, freie Anfahrseite, Drehbereich, Ein-/Auslauf, Abstand zu Verkehrswegen, Kapazität gegen Paletten je Tag</td><td>DIN EN 415-6, EN ISO 13857, ASR A1.8</td></tr>
+  <tr><td>Kommissionierung</td><td>Hinweise zum gewählten Konzept (z. B. fehlender Arbeitsplatz, Fördertechnik, Bühnen, Griffzone)</td><td>DIN EN 1005-2, ISO 11228-1</td></tr>
+</table>
+<h3>Regelwerk anpassen</h3>
+<figure><img src="img/rules.jpg" alt=""><figcaption>Regelwerk</figcaption></figure>
+<p>Unter <span class="ui">Regelwerk</span> stehen alle Prüfwerte mit Quelle. Änderungen werden im Projekt gespeichert. Standardwerte:</p>
+<table>
+  <tr><th>Wert</th><th>Standard</th><th>Quelle</th></tr>
+  <tr><td>Sicherheitsabstand Fahrzeug–Regal je Seite</td><td>0,50 m</td><td>DGUV Regel 108-007 / ASR A1.8</td></tr>
+  <tr><td>Mindestbreite Gang, manuelle Lagerung</td><td>0,75 m</td><td>ASR A1.8</td></tr>
+  <tr><td>Mindestbreite Fluchtweg</td><td>0,875 m</td><td>ASR A2.3</td></tr>
+  <tr><td>Max. Fluchtweglänge (Luftlinie)</td><td>35 m</td><td>ASR A2.3 (brandgefährdet 25 m)</td></tr>
+  <tr><td>Anfahrschutz Mindesthöhe</td><td>0,40 m</td><td>DIN EN 15635</td></tr>
+  <tr><td>Abstand Ladegut ↔ Decke/Sprinkler</td><td>0,50 m</td><td>Brandschutzkonzept / VdS CEA 4001</td></tr>
+  <tr><td>Regalinspektion</td><td>12 Monate</td><td>DIN EN 15635</td></tr>
+  <tr><td>Freimaße X/Y bis Traversenhöhe 3 / 6 / 9 / 13 m / darüber</td><td>75/75, 75/100, 75/125, 100/150, 100/150 mm</td><td>DIN EN 15620</td></tr>
+</table>
+<h3>Bodenbelastung</h3>
+<p>Für Palettenregale, Fachboden-, Kragarm-, Durchlauf- und Einfahrregale, Blocklager und Bühnen werden die Last je Regalfuß und die Flächenlast
+berechnet und mit der zulässigen Punkt- und Flächenlast des Hallenbodens verglichen (Halle → „Hallenboden“, Standard 100 kN je Fuß und 60 kN/m²).
+Die Pressung unter der Fußplatte wird angegeben. Die Tabelle erscheint im Planbericht.</p>
+
+<!-- ================================================================ 13 -->
+<h2 id="auswertung">Auswertung</h2>
+<p><span class="ui">Auswertung</span> öffnet einen Dialog mit vier Reitern. Alle Annahmen werden im Projekt gespeichert; Kosten, Flotte, Simulation und
+Variantenvergleich erscheinen auch im Planbericht.</p>
+<h3>Kosten</h3>
+<figure><img src="img/cost.jpg" alt=""><figcaption>Reiter Kosten</figcaption></figure>
+<ul>
+  <li><b>Investition</b> nach Richtpreisen 2026 (netto, inkl. Montage) je Bereich: Regale, Fahrzeuge, Automatik, Gebäude &amp; Sicherheit; <span class="ui">Positionen im Detail</span> listet jede Position mit Menge und Einzelpreis.</li>
+  <li><b>Betriebskosten je Jahr:</b> Abschreibung (linear), kalkulatorische Zinsen oder Leasing für Fahrzeuge, Wartung und Instandhaltung, Regalprüfung nach DIN EN 15635, Fahrpersonal, Kommissionierer (aus der Kommissionierung), Energie, optional Halle.</li>
+  <li><b>Kennzahlen:</b> Invest je Stellplatz, Betriebskosten je Jahr, Kosten je Stellplatz und Jahr, je Palettenbewegung und je Pick.</li>
+  <li><span class="ui">Kostensätze und Richtpreise</span>: Arbeitstage, Schichten, Löhne, Energiepreise, Zins, Nutzungsdauern, Wartungssätze, Prüfkosten, Leasingfaktor, Folienpreis und alle Richtpreise sind änderbar. Für Angebote die Preise der Lieferanten eintragen – Richtpreise schwanken je nach Hersteller, Menge und Ausstattung um ±30 %.</li>
+</ul>
+<h3>Flotte &amp; Laden</h3>
+<figure><img src="img/fleet.jpg" alt=""><figcaption>Reiter Flotte &amp; Laden</figcaption></figure>
+<p>Aus den Materialflüssen mit zugeordnetem Fahrzeug berechnet das Programm je Fluss Fahrten, Weglänge, Spielzeit und Fahrzeit je Tag. Die Spielzeit
+umfasst Hin- und Rückweg mit 70 % der Höchstgeschwindigkeit, Aufnehmen und Abgeben, Heben und Senken bis zur mittleren Regalhöhe sowie Richtungswechsel.</p>
+<ul>
+  <li>Je Fahrzeug: Einsatzzeit, rechnerischer und benötigter Bestand, Auslastung, Energie je Tag, Ladekonzept (Li-Ion mit Zwischenladen, Blei mit Batteriewechsel und Lüftung nach DIN EN IEC 62485-3, H₂, Treibgas, Diesel) und Zahl der Ladeplätze.</li>
+  <li><span class="ui">Fehlende Fahrzeuge einfügen</span> setzt die fehlenden Fahrzeuge gleichen Typs an freie Plätze in der Halle; sie gehören zum selben Fahrzeugpool.</li>
+  <li><span class="ui">Ladeplätze anlegen</span> legt die empfohlene Zahl Ladeplätze an; danach an einen geeigneten Ort mit Lüftung und Brandschutz verschieben.</li>
+  <li><span class="ui">Annahmen</span>: Schichten, Stunden, Verfügbarkeit, Handlingzeit, Hubgeschwindigkeit, Geschwindigkeitsfaktor.</li>
+</ul>
+<h3>Simulation mit mehreren Fahrzeugen</h3>
+<figure><img src="img/sim.jpg" alt=""><figcaption>Ergebnis der Mehrfahrzeug-Simulation</figcaption></figure>
+<p>Die Simulation lässt alle Materialflüsse gleichzeitig mit allen Fahrzeugen laufen und zeigt, ob die Flotte die Spitzenlast schafft und wo Stau entsteht.</p>
+<ul>
+  <li><b>Eingaben:</b> simulierte Zeit (Standard 60 min), Spitzenfaktor in % des durchschnittlichen Stundenaufkommens (Standard 130 %), Mindestabstand zwischen Fahrzeugen (Standard 2,6 m).</li>
+  <li><b>Modell:</b> Aufträge treffen zufällig verteilt ein (Poisson-Prozess). Ein freies Fahrzeug des Pools übernimmt den nächsten Auftrag, sucht seinen Weg um Regale und Bauteile (A*-Wegsuche im 0,5-m-Raster), nimmt auf, fährt den Fluss, setzt ab und fährt zurück. Vorausfahrende Fahrzeuge werden mit Mindestabstand gefolgt; bei Gegenverkehr im engen Gang wartet das unbeladene bzw. später eingefahrene Fahrzeug. Gegenseitige Blockaden werden durch Ausweichen mit 15 s Zeitzuschlag aufgelöst und gezählt.</li>
+  <li><b>Ergebnisse:</b> Urteil (Flotte reicht / reicht nicht), je Fahrzeug Auslastung, Aufträge, Aufträge je Stunde, Kilometer, Wartezeit, Anteil und Begegnungen; je Fluss Aufträge, erledigt, offen, mittlere Durchlaufzeit und maximale Warteschlange; Stau-Schwerpunkte mit Koordinaten.</li>
+  <li><b>Heatmap:</b> „Verkehr“ zeigt, wo die Fahrzeuge am häufigsten fahren, „Stau / Wartezeit“, wo sie warten. Die Legende steht oben links in der Ansicht; × blendet sie aus.</li>
+  <li><span class="ui">In 3D abspielen</span> zeigt den simulierten Ablauf im Zeitraffer mit beladenen und wartenden Fahrzeugen.</li>
+</ul>
+<figure><img src="img/heat.jpg" alt=""><figcaption>Verkehrs-Heatmap in der Draufsicht</figcaption></figure>
+<div class="note"><p>Die Simulation ist ein Rechenmodell zur Planung und keine exakte Ablaufsimulation. Sie eignet sich, um Engpässe, Fahrzeugbedarf in der
+Spitze und kritische Gänge zu erkennen und Varianten zu vergleichen.</p></div>
+<h3>Varianten</h3>
+<figure><img src="img/var.jpg" alt=""><figcaption>Reiter Varianten mit Vergleichstabelle</figcaption></figure>
+<ul>
+  <li><span class="ui">Aktuellen Stand als neue Variante speichern</span> legt eine Variante mit Vorschaubild und Kennzahlen an.</li>
+  <li>Je Variante: <span class="ui">Öffnen</span>, <span class="ui">Aktualisieren</span> (mit dem aktuellen Stand überschreiben), <span class="ui">Umbenennen</span>, <span class="ui">Löschen</span>. Beim Wechsel wird die aktive Variante automatisch gespeichert; ihr Name steht neben dem Projektnamen.</li>
+  <li><b>Vergleich:</b> Stellplätze, Fachböden, Hallenfläche, Stellplätze je m², Regale, Fahrzeuge im Layout und benötigt, Ladeplätze, Transportweg, Kommissionierer, Kommissionierweg, Investition, Betriebskosten, Kosten je Stellplatz, Fehler und Hinweise der Prüfung. Die jeweils beste Ausprägung ist grün markiert.</li>
+</ul>
+
+<!-- ================================================================ 14 -->
+<h2 id="visualisierung">Visualisierung und Animation</h2>
+<h3>Darstellungsqualität</h3>
+<p>„Standard“ für flüssiges Arbeiten, „Hoch“ mit Umgebungsverdeckung für Präsentationen. In der Draufsicht werden Wände und Dach ausgeblendet.</p>
+<h3>Bildexport</h3>
+<p><span class="ui">Bild</span> rendert die aktuelle Kameraansicht in hoher Qualität als PNG: Full HD, 4K UHD, 8K, A4 quer 300 dpi oder A3 quer 300 dpi
+(abhängig von der Grafikkarte). Optional mit transparentem Hintergrund. Version und © werden standardmäßig eingeblendet.</p>
+<h3>Animationen</h3>
+<table>
+  <tr><th>Schaltfläche</th><th>Ablauf</th></tr>
+  <tr><td class="ui">▶ Fahraufträge abspielen</td><td>alle Fahrzeuge mit Route fahren, lagern ein und kehren zurück</td></tr>
+  <tr><td class="ui">Verschieberegal öffnen</td><td>Verschieberegale öffnen einen Gang</td></tr>
+  <tr><td class="ui">Materialfluss abspielen</td><td>Fahrzeuge fahren ihre Materialflüsse</td></tr>
+  <tr><td class="ui">Kamera-Rundflug</td><td>Kamera umkreist das Lager</td></tr>
+  <tr><td class="ui">■ Stopp</td><td>beendet jede Animation, auch Simulation und Kommissioniertour</td></tr>
+</table>
+<p><span class="ui">Als Video aufnehmen</span> zeichnet die nächste Animation als WebM-Video in 720p, 1080p, 1440p oder 4K auf (Anzeige „● REC“).
+<span class="ui">Kamera folgt Fahrzeug</span> führt die Kamera mit dem ersten Fahrzeug mit.</p>
+
+<!-- ================================================================ 15 -->
+<h2 id="ausgaben">Ausgaben</h2>
+<figure><img src="img/out.jpg" alt=""><figcaption>Dialog Ausgaben</figcaption></figure>
+<p>Alle Dateien landen im Unterordner <code>Exporte</code> des Datenordners; <span class="ui">Exportordner öffnen</span> zeigt ihn an.</p>
+<h3>Planbericht (PDF)</h3>
+<p>Der Bericht öffnet in einem eigenen Fenster: Titelblatt mit 3D-Ansicht und Kennzahlen, bemaßte Draufsicht mit Achsraster, Prüfergebnisse,
+Fahrzeuge, Materialfluss, Kommissionierkonzept, Bodenbelastung, Investition und Betriebskosten, Flottenbedarf, Simulation (sofern gerechnet), Variantenvergleich (sofern Varianten angelegt),
+Stückliste und Regelwerke. Im Berichtsfenster: <span class="ui">Bericht → Als PDF im Exportordner speichern</span> (<kbd>Strg</kbd>+<kbd>S</kbd>) oder Drucken (<kbd>Strg</kbd>+<kbd>P</kbd>).</p>
+<h3>Draufsicht und Stückliste</h3>
+<ul>
+  <li><b>Bemaßte Draufsicht (SVG):</b> Vektorgrafik für CAD, Inkscape oder Druck.</li>
+  <li><b>Stückliste (CSV):</b> alle Objekte mit Maßen, Feldern, Ebenen, Stellplätzen, Rahmen, Traversen – für Excel/LibreOffice.</li>
+  <li><b>Draufsicht als DXF:</b> AutoCAD R12, Maßeinheit Meter, Layer je Objektart (Halle, Stützen, Wände, Regale mit Feldteilung, Fahrzeuge, Tore, Türen, Flächen, Wege, Fluchtwege, Materialfluss, Text).</li>
+</ul>
+<h3>Flucht- und Rettungsplan</h3>
+<figure><img src="img/escape.jpg" alt=""><figcaption>Flucht- und Rettungsplan</figcaption></figure>
+<p>Plan nach ASR A2.3 in A3 oder A4 quer: Grundriss, Fluchtwege grün mit Richtungspfeilen, Notausgänge, Feuerlöscher, Brandmelder, Erste Hilfe, AED,
+Sammelstelle mit Sicherheitszeichen, „Sie sind hier“ je gewähltem Standort (Türen und Flächen), Verhalten im Brandfall und bei Unfällen,
+Zeichenerklärung, Maßstab, Nordpfeil, Plan-Nr. und Stand. Fluchtwege kommen aus den gezeichneten Wegen der Art „Fluchtweg“.</p>
+<div class="note warn"><p>Vor dem Aushang fachkundig prüfen lassen. Die Sicherheitszeichen sind vereinfacht dargestellt.</p></div>
+<h3>Belastungsschilder und Regalliste</h3>
+<ul>
+  <li><b>Belastungsschilder</b> nach DIN EN 15635 je Regal (A5 quer): Fach- und Feldlast, Ebenen, Ladeeinheit, Ansicht mit Ebenenhöhen.</li>
+  <li><b>Regalliste (CSV + JSON)</b> mit Lage, Maßen, Ebenen, Lasten und Prüfintervall – zur Übernahme in das separate Regalprüfprogramm.</li>
+</ul>
+<h3>3D-Modell (glTF/GLB)</h3>
+<p>Das komplette Modell als GLB-Datei für Blender, 3D-Viewer, Architekten oder VR/AR. Große Projekte mit vielen LKW ergeben Dateien von einigen 10 MB.</p>
+
+<!-- ================================================================ 16 -->
+<h2 id="daten">Daten und Dateiformate</h2>
+<h3>Ordnerstruktur</h3>
+<table>
+  <tr><th>Ordner / Datei</th><th>Inhalt</th></tr>
+  <tr><td><code>/opt/lagerplaner3d/app</code></td><td>Programmoberfläche</td></tr>
+  <tr><td><code>/opt/lagerplaner3d/desktop</code></td><td>Desktop-Hülle (Fenster, Menüs, Speicherzugriff)</td></tr>
+  <tr><td><code>/opt/lagerplaner3d/electron</code></td><td>Laufzeitumgebung</td></tr>
+  <tr><td><code>/opt/lagerplaner3d/Handbuch_Lagerplaner3D_&lt;Version&gt;.pdf</code></td><td>dieses Handbuch (<span class="ui">Hilfe → Handbuch als PDF öffnen</span>)</td></tr>
+  <tr><td><code>&lt;Datenordner&gt;/Projekte</code></td><td>Projektdateien <code>.lager3d.json</code> mit Sicherung <code>.bak</code>; gelöschte Projekte in <code>_Papierkorb</code></td></tr>
+  <tr><td><code>&lt;Datenordner&gt;/Exporte</code></td><td>Bilder, Videos, Berichte, Pläne, Listen, DXF, GLB, Handbuch-PDF aus dem Programm</td></tr>
+  <tr><td><code>&lt;Datenordner&gt;/lagerplaner3d-diagnose.log</code></td><td>Diagnoseprotokoll des letzten Starts</td></tr>
+  <tr><td><code>~/.config/lagerplaner3d/</code></td><td>Einstellungen: Datenordner (<code>config.json</code>), Fenstergröße</td></tr>
+</table>
+<h3>Projektdatei</h3>
+<p>Eine Projektdatei ist eine lesbare JSON-Datei. Sie enthält Projektname und Assistentenangaben, Kamera, alle Objekte mit Parametern, Lage und
+Routen, Regelwerk, Kommissionierkonzept mit importierten Daten, Kostensätze, Simulations- und Auto-Layout-Einstellungen, Varianten und die
+DXF-Unterlage. Projektdateien lassen sich zwischen Rechnern austauschen (Startseite → <span class="ui">Projektdatei importieren</span>).</p>
+
+<!-- ================================================================ 17 -->
+<h2 id="normen">Normen und Regelwerke</h2>
+<p>Das Programm bezieht sich auf folgende Regelwerke. Maßgeblich ist stets der aktuelle Originaltext.</p>
+<table>
+  <tr><th>Regelwerk</th><th>Inhalt</th></tr>
+  <tr><td>DIN EN 15635</td><td>Anwendung und Wartung von Lagereinrichtungen – Betreiberpflichten, Belastungsschilder, Anfahrschutz, Inspektionen</td></tr>
+  <tr><td>DIN EN 15620</td><td>Toleranzen, Verformungen und Freiräume bei verstellbaren Palettenregalen</td></tr>
+  <tr><td>DIN EN 15512</td><td>Statische Bemessung verstellbarer Palettenregale (durch den Hersteller)</td></tr>
+  <tr><td>DIN EN 15629</td><td>Spezifikation von Lagereinrichtungen</td></tr>
+  <tr><td>DIN EN 15878</td><td>Begriffe für ortsfeste Regalsysteme</td></tr>
+  <tr><td>DIN EN 15095</td><td>Kraftbetriebene verfahrbare Regale</td></tr>
+  <tr><td>DGUV Regel 108-007</td><td>Lagereinrichtungen und -geräte</td></tr>
+  <tr><td>DGUV Information 208-030</td><td>Personenschutz in Schmalgängen</td></tr>
+  <tr><td>ASR A1.3, A1.8, A2.1, A2.2, A2.3</td><td>Kennzeichnung, Verkehrswege, Absturzschutz, Brandschutz, Fluchtwege und Rettungsplan</td></tr>
+  <tr><td>DIN EN ISO 14122-3</td><td>Treppen, Podeste und Geländer</td></tr>
+  <tr><td>DIN EN IEC 62485-3</td><td>Batterieladeanlagen (Lüftung)</td></tr>
+  <tr><td>DIN EN 1005-2, ISO 11228-1</td><td>Manuelle Lastenhandhabung (Griffzone)</td></tr>
+  <tr><td>MIndBauRL</td><td>Muster-Industriebaurichtlinie</td></tr>
+</table>
+
+<!-- ================================================================ 18 -->
+<h2 id="hilfe">Fehlerbehebung und häufige Fragen</h2>
+<dl class="faq">
+  <dt>Das Programm startet nicht.</dt><dd>Paket erneut installieren. Im Terminal <code>lagerplaner3d</code> starten und die Meldungen ansehen; notfalls mit <code>lagerplaner3d --browser</code> im Webbrowser arbeiten. Das Diagnoseprotokoll liegt im Datenordner.</dd>
+  <dt>Nach dem Aktualisieren startet noch die alte Version.</dt><dd>Die alte Version war noch geöffnet: Programm schließen und neu starten (es erscheint auch die Frage „Neu starten“). Nach dem Umstieg von einer Version vor 1.0 einmal das Programm aus dem Startmenü starten; danach starten auch alte Verknüpfungen das installierte Programm.</dd>
+  <dt>Meine Projekte fehlen.</dt><dd>Unter <span class="ui">Hilfe → Über Lagerplaner 3D</span> den Datenordner prüfen. Liegen die Projekte in einem anderen Ordner (z. B. <code>Daten/</code> im alten Projektordner), diesen über <span class="ui">Datei → Datenordner wählen …</span> einstellen.</dd>
+  <dt>In Eingabefelder lässt sich nichts schreiben.</dt><dd>Der Starter setzt eine nicht laufende Eingabemethode automatisch zurück. Hilft das nicht, die Datei <code>lagerplaner3d-diagnose.log</code> im Datenordner an den Support senden.</dd>
+  <dt>Die Ansicht ruckelt.</dt><dd>Darstellungsqualität auf „Standard“ stellen, LKW an Toren ausblenden, Paletten in großen Regalen ausblenden.</dd>
+  <dt>Ein Regal lässt sich nicht frei platzieren.</dt><dd>Beim Ziehen <kbd>Alt</kbd> halten (ohne Einrasten) oder die Lage in den Eigenschaften eintippen.</dd>
+  <dt>Die Prüfung meldet „zu schmal für alle Fahrzeuge“.</dt><dd>Gangbreite auf die Ast des Fahrzeugs bringen (Regal ziehen rastet ein) oder ein Fahrzeug mit kleinerer Ast wählen.</dd>
+  <dt>Die Kommissionierung zeigt keine Ergebnisse.</dt><dd>Es werden manuelle Kommissionierregale mit Gängen benötigt. Bei Ware-zur-Person zählen nur die Leistungswerte.</dd>
+  <dt>Die Simulation meldet „keine Materialflüsse“.</dt><dd>Materialfluss wählen und rechts ein Flurförderzeug zuordnen.</dd>
+  <dt>Wo sind meine Exporte?</dt><dd>Im Unterordner <code>Exporte</code> des Datenordners (Menü <span class="ui">Datei → Exportordner öffnen</span>).</dd>
+  <dt>Ein Projekt wurde versehentlich gelöscht.</dt><dd>Es liegt im Unterordner <code>Projekte/_Papierkorb</code> des Datenordners und kann in den Ordner <code>Projekte</code> zurückgeschoben werden.</dd>
+</dl>
+
+<!-- ================================================================ 19 -->
+<h2 id="versionen">Versionsverlauf</h2>
+<table class="versions">
+  <tr><th>Version</th><th>Datum</th><th>Neuerungen</th></tr>
+  <tr><td><b>1.3.1</b></td><td>29.10.2026</td><td>Handbuch-PDF: Schrift als eingebettete TrueType-Schrift statt Type-3-Glyphen (behebt fehlerhafte Darstellung in manchen PDF-Betrachtern und falsche Seitenzahlen im Inhaltsverzeichnis); Überschriften bleiben beim Seitenumbruch bei ihrem Text</td></tr>
+  <tr><td><b>1.3.0</b></td><td>29.10.2026</td><td><b>Palettenwickler</b> als eigenes Bauteil: fünf Bauarten (Drehteller, mit Auffahrrampe, Dreharm, Ringwickler vollautomatisch, mobiler Wickelroboter), Ausstattung (Rollenbahn, Deckblatt, Waage, Etikettierer, Schutzzaun), Folienvorstreckung; Leistung und Bedarf aus dem Warenausgang; Sicherheitsprüfung; Richtpreise, Folien- und Energiekosten; Abschnitt im Planbericht</td></tr>
+  <tr><td>1.2.2</td><td>25.10.2026</td><td>Ansicht während des Zeichnens, Platzierens und Ziehens verschieben: Pfeiltasten (Strg+Pfeil immer), <kbd>+</kbd>/<kbd>−</kbd> zum Zoomen, automatisches Mitführen am Bildrand</td></tr>
+  <tr><td>1.2.1</td><td>25.10.2026</td><td>Vorschau beim Einsetzen von Türen und Toren in Innenwände: die Öffnung entsteht schon beim Platzieren und Ziehen</td></tr>
+  <tr><td><b>1.2.0</b></td><td>25.10.2026</td><td>Türen und Tore in <b>Innenwänden</b> mit automatischer Wandöffnung und Sturz, Türen wandern mit der Wand; neue Torarten Rolltor und Feuerschutz-Schiebetor T90, Breite bis 8 m; <b>Kopieren, Ausschneiden, Einfügen an derselben Stelle</b> (Strg+C/X/V, Eigenschaften, Menü), auch zwischen Projekten; Paketinstallation übernimmt den Umstieg von 0.x vollständig; Menübefehl „Alles zeigen“ korrigiert</td></tr>
+  <tr><td><b>1.1.0</b></td><td>24.10.2026</td><td><b>Lagerstrategien</b> FIFO, FEFO, LIFO, beliebig – je Projekt und je Regal; Zugriffsart aller Regale; Prüfung der Eignung, der freien FIFO-Seiten und der Materialflüsse; Belegungsverlust in Kanallagern mit nutzbaren Stellplätzen in Kennzahlen, Variantenvergleich und Bericht; Beschickungsseite für FIFO-Regale mit Bodenbeschriftung; Flotte und Simulation fahren FIFO-Regale über die richtige Seite; CSV-Import mit Charge und MHD und FEFO-Empfehlung</td></tr>
+  <tr><td><b>1.0.0</b></td><td>24.10.2026</td><td><b>Erste Vollversion.</b> Installationspaket (.deb) mit Laufzeitumgebung, Startmenü und Symbol, ohne Internet installierbar; automatischer Umstieg von der Ordner-Installation; Datenordner wählbar; schnellere Vorschaubilder und Variantenspeicherung, geringerer Speicherbedarf beim Rückgängigmachen, schnellerer Aufbau großer Regale, weniger Schattenlast bei vielen Paletten; Code bereinigt</td></tr>
+  <tr><td>0.9.1</td><td>24.10.2026</td><td>Aktualisieren vereinfacht: Installer übernimmt eine im Unterordner entpackte neue Version selbst und meldet die installierte Version; läuft beim Start noch eine ältere Version, bietet das Programm einen Neustart an; Vorschaubilder auf der Startseite werden regelmäßig erneuert; Handbuch-Knopf auf der Startseite</td></tr>
+  <tr><td>0.9.0</td><td>24.10.2026</td><td><b>Auto-Layout</b> aus Stellplatzbedarf, Fahrzeug und Halle mit Vorschau, Alternativen und Variantenerzeugung; <b>Mehrfahrzeug-Simulation</b> mit Wegsuche, Begegnungen, Stau, Blockadeauflösung, Heatmap und 3D-Wiedergabe; <b>erweiterte Kommissionierung</b>: Touroptimierung (Nächster Nachbar + 2-opt), Mehrblock-Layouts mit Quergängen, Kommissionierung auf Bühnen; ergänzte Fahrzeuge werden an freie Plätze gesetzt; <b>Handbuch</b></td></tr>
+  <tr><td>0.8.0</td><td>24.10.2026</td><td>Auswertung: Investition und Betriebskosten, Flottenbedarf mit Ladeplätzen, Variantenvergleich; Abschnitte im Planbericht</td></tr>
+  <tr><td>0.7.0</td><td>24.10.2026</td><td>Flucht- und Rettungsplan ASR A2.3, Belastungsschilder DIN EN 15635, Regalliste, Bodenbelastung, DXF- und glTF-Export</td></tr>
+  <tr><td>0.6.1</td><td>24.10.2026</td><td>CSV-Import echter Artikel- und Auftragsdaten mit ABC/XYZ-Analyse</td></tr>
+  <tr><td>0.6.0</td><td>23.10.2026</td><td>Kommissionierung mit allen Prinzipien, Organisationsformen, Wegstrategien und Techniken</td></tr>
+  <tr><td>0.5.1</td><td>20.10.2026</td><td>Tastatureingabe in der Desktop-App behoben, Diagnoseprotokoll</td></tr>
+  <tr><td>0.5.0</td><td>19.10.2026</td><td>Eigenständige Desktop-App; Fahrzeugmodelle nach Datenblatt; LKW-Typ je Tor</td></tr>
+  <tr><td>0.4.3</td><td>19.10.2026</td><td>Detaillierte 3D-Modelle aller Flurförderzeuge und LKW</td></tr>
+  <tr><td>0.4.2</td><td>19.10.2026</td><td>Gebäude &amp; Sicherheit (Stützen, Wände, Türen, Wege, Anfahrschutz), begehbare Bühnen</td></tr>
+  <tr><td>0.4.1</td><td>19.10.2026</td><td>80 Herstellermodelle, Herstellerfilter</td></tr>
+  <tr><td>0.4.0</td><td>19.10.2026</td><td>37 Bauteiltypen, Produktkatalog, Mehrfachauswahl, Fahrzeuge fahren Materialflüsse</td></tr>
+  <tr><td>0.3.0</td><td>18.10.2026</td><td>Startseite, Assistent, Tore, Funktionsflächen, Leitfaden, Materialfluss, Autospeichern</td></tr>
+  <tr><td>0.1 – 0.2</td><td>18.10.2026</td><td>Grundversion</td></tr>
+</table>
+
+<!-- ================================================================ 20 -->
+<h2 id="glossar">Glossar</h2>
+<dl class="gloss">
+  <dt>ABC-Analyse</dt><dd>Einteilung der Artikel nach Zugriffshäufigkeit: A = Schnelldreher (wenige Artikel, viele Zugriffe), C = Langsamdreher.</dd>
+  <dt>Belegungsverlust (Wabenverlust)</dt><dd>Stellplätze in Kanallagern, die nicht nutzbar sind, weil ein Kanal nur einen Artikel bzw. eine Charge aufnimmt und der angebrochene Kanal nur teilweise belegt ist.</dd>
+  <dt>Arbeitsgangbreite (Ast)</dt><dd>Mindestgangbreite, die ein Flurförderzeug zum Ein- und Auslagern einer Palette braucht (Herstellerangabe).</dd>
+  <dt>Batch</dt><dd>Mehrere Aufträge, die in einer gemeinsamen Tour kommissioniert werden.</dd>
+  <dt>Blockade (Deadlock)</dt><dd>Zwei Fahrzeuge behindern sich gegenseitig im engen Gang; in der Simulation durch Ausweichen aufgelöst.</dd>
+  <dt>FIFO / FEFO / LIFO</dt><dd>First in, first out / First expired, first out / Last in, first out – Reihenfolge der Auslagerung.</dd>
+  <dt>Folienvorstreckung</dt><dd>Dehnung der Stretchfolie vor dem Aufbringen; je höher, desto weniger Folie je Palette (Motorvorstreckung 250–400 % statt Bremsrolle).</dd>
+  <dt>Feld</dt><dd>Regalabschnitt zwischen zwei Rahmen.</dd>
+  <dt>Hauptgang / Quergang</dt><dd>Gang quer zu den Regalreihen an den Stirnseiten bzw. zwischen Regalblöcken.</dd>
+  <dt>Heatmap</dt><dd>Farbige Darstellung der Verkehrsdichte oder Wartezeiten auf der Hallenfläche.</dd>
+  <dt>Mehrblock-Layout</dt><dd>Regalanordnung, deren Gänge durch Quergänge in mehrere Blöcke geteilt sind.</dd>
+  <dt>Schmalgang</dt><dd>Gang, in dem der Sicherheitsabstand von 0,5 m je Seite zwischen Fahrzeug bzw. Last und Regal fehlt; erfordert Personenschutzmaßnahmen.</dd>
+  <dt>Spielzeit</dt><dd>Zeit für einen vollständigen Transportauftrag (Hinfahrt, Aufnehmen, Heben, Abgeben, Rückfahrt).</dd>
+  <dt>Traverse</dt><dd>Waagerechter Träger im Palettenregal, auf dem die Paletten stehen.</dd>
+  <dt>Vorzone</dt><dd>Fläche zwischen Toren und Lager für Bereitstellung, Kontrolle und Rangieren.</dd>
+  <dt>XYZ-Analyse</dt><dd>Einteilung der Artikel nach Gleichmäßigkeit des Verbrauchs: X = gleichmäßig, Z = stark schwankend.</dd>
+  <dt>2-opt</dt><dd>Verfahren zur Tourverbesserung: zwei Wegstücke werden vertauscht, solange die Tour dadurch kürzer wird.</dd>
+</dl>
+
+<p class="endnote">Ende des Handbuchs · Lagerplaner 3D · © 2026 Maximilian Baumbach</p>
+</main>
+<script type="module" src="handbuch.js"></script>
+</body>
+</html>

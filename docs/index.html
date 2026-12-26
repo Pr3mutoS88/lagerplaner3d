@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagerplaner 3D – Lagerplanung in 3D für Linux</title>
+<meta name="description" content="Lager planen, prüfen, auswerten und präsentieren: Regale, Flurförderzeuge, Auto-Layout, Normprüfung, Kommissionierung, Simulation, Kosten und hochauflösende 3D-Bilder – lokal und offline unter Linux.">
+<meta property="og:title" content="Lagerplaner 3D">
+<meta property="og:description" content="Lagerplanung in 3D: Auto-Layout, Normprüfung, Simulation, Kosten und fotorealistische Bilder – lokal unter Linux.">
+<meta property="og:image" content="https://pr3mutos88.github.io/lagerplaner3d/img/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="icon.svg">
+<style>
+  :root {
+    --bg: #13161b; --bg2: #191d23; --card: #20252d; --line: #2e353f;
+    --fg: #eef1f4; --muted: #bcc4cd; --dim: #8b949e; --accent: #f08a24; --accent-deep: #d96f0e; --blue: #4d8fd6;
+    --mono: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, "Ubuntu", "Cantarell", "Noto Sans", sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+  nav.top { position: sticky; top: 0; z-index: 10; background: rgba(19,22,27,.86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 58px; }
+  nav.top .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; font-weight: 700; }
+  nav.top .brand img { width: 28px; height: 28px; }
+  nav.top .links { margin-left: auto; display: flex; gap: 20px; font-size: 15px; }
+  nav.top .links a { color: var(--muted); text-decoration: none; }
+  nav.top .links a:hover { color: var(--fg); }
+  header.hero { background: radial-gradient(circle at 82% 8%, #4a2a0c 0%, rgba(19,22,27,0) 48%), radial-gradient(circle at 10% 90%, #12263f 0%, rgba(19,22,27,0) 45%), var(--bg); padding: 70px 0 48px; }
+  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 14px; margin: 0 0 12px; }
+  h1 { font-size: clamp(42px, 7vw, 76px); line-height: 1.03; margin: 0 0 18px; letter-spacing: -0.025em; }
+  h1 span { color: var(--accent); }
+  .lead { font-size: clamp(18px, 2.4vw, 22px); color: var(--muted); max-width: 720px; margin: 0 0 30px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+  .btn { display: inline-block; padding: 13px 24px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #1b1206; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--fg); }
+  .btn:hover { filter: brightness(1.1); }
+  .shot { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.55); background: #0e1014; }
+  .caption { color: var(--dim); font-size: 14px; margin: 12px 2px 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 44px; }
+  .stat { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; }
+  .stat b { display: block; font-size: clamp(30px, 4vw, 44px); line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 15px; }
+  section { padding: 76px 0; }
+  section.alt { background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  h2 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 36px; max-width: 720px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .card .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(240,138,36,.14); color: var(--accent); margin-bottom: 14px; }
+  .card .ic svg { width: 22px; height: 22px; }
+  .card h3 { margin: 0 0 6px; font-size: 20px; }
+  .card p { margin: 0; color: var(--muted); }
+  .card .new { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 700; color: #1b1206; background: var(--accent); border-radius: 999px; padding: 1px 8px; vertical-align: 3px; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; counter-reset: st; }
+  .flow div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; position: relative; }
+  .flow div::before { counter-increment: st; content: counter(st); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #1b1206; font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+  .flow b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .flow span { color: var(--muted); font-size: 15px; }
+  .split { display: grid; grid-template-columns: 5fr 7fr; gap: 52px; align-items: center; }
+  .split.rev { grid-template-columns: 7fr 5fr; }
+  .split.rev > :first-child { order: 2; }
+  .split + .split { margin-top: 84px; }
+  .split ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .split li { margin-bottom: 7px; }
+  .split li b { color: var(--fg); font-weight: 600; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .bars { margin-top: 22px; display: grid; gap: 8px; }
+  .bar { display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); }
+  .bar i { display: block; height: 10px; border-radius: 6px; background: #46505c; }
+  .bar.best i { background: var(--accent); }
+  .bar.best { color: var(--fg); font-weight: 600; }
+  .steps { counter-reset: step; display: grid; gap: 18px; max-width: 880px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
+  .step h3 { margin: 0 0 10px; font-size: 19px; }
+  .step h3::before { counter-increment: step; content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 10px; border-radius: 50%; background: var(--accent); color: #1b1206; font-size: 15px; }
+  .step p { margin: 0; color: var(--muted); }
+  .code { position: relative; }
+  pre { margin: 0; background: #0c0e12; border: 1px solid var(--line); border-radius: 10px; padding: 16px 104px 16px 18px; max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  code { font-family: var(--mono); font-size: 14.5px; color: var(--fg); overflow-wrap: anywhere; }
+  p code, li code { background: #0c0e12; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; font-size: 14px; }
+  .copy { position: absolute; top: 8px; right: 8px; background: var(--card); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .copy:hover { color: var(--fg); }
+  .note { color: var(--dim); font-size: 15px; margin-top: 10px; }
+  .dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 40px; }
+  .dl .card { display: flex; flex-direction: column; gap: 12px; }
+  .dl .file { font-family: var(--mono); font-size: 15px; color: var(--fg); overflow-wrap: anywhere; }
+  .dl .meta { color: var(--dim); font-size: 14px; margin: 0; }
+  .dl .btn { align-self: flex-start; }
+  .notice { background: rgba(240,138,36,.08); border: 1px solid rgba(240,138,36,.35); border-radius: 14px; padding: 18px 22px; color: var(--muted); }
+  .notice b { color: var(--fg); }
+  .grid > *, .split > *, .steps > *, .step > *, .flow > * { min-width: 0; }
+  footer { padding: 40px 0 56px; color: var(--dim); font-size: 14px; border-top: 1px solid var(--line); }
+  footer p { margin: 4px 0; }
+  @media (max-width: 900px) {
+    .flow { grid-template-columns: 1fr 1fr; }
+    .split, .split.rev { grid-template-columns: 1fr; gap: 26px; }
+    .split.rev > :first-child { order: 0; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    nav.top .links { display: none; }
+  }
+  @media (max-width: 560px) {
+    .flow { grid-template-columns: 1fr; }
+    header.hero { padding-top: 44px; }
+    pre { padding: 48px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.svg" alt="" width="28" height="28">Lagerplaner 3D</a>
+    <div class="links"><a href="#funktionen">Funktionen</a><a href="#highlights">Highlights</a><a href="#ausgaben">Ausgaben</a><a href="#herunterladen">Herunterladen</a><a href="#datenschutz">Datenschutz</a><a href="https://github.com/Pr3mutoS88/lagerplaner3d">GitHub</a></div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Version 1.3.1 · Linux · komplett offline</p>
+    <h1>Lager planen.<br><span>In 3D.</span></h1>
+    <p class="lead">Regale, Flurförderzeuge, Normprüfung, Kommissionierung, Simulation und Kosten in einem Modell – vom leeren Hallengrundriss bis zum fotorealistischen Bild für den Kunden. Lokal auf dem eigenen Rechner.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#herunterladen">Herunterladen</a>
+      <a class="btn ghost" href="https://github.com/Pr3mutoS88/lagerplaner3d">Quellcode auf GitHub</a>
+    </div>
+    <img class="shot" src="img/hero.webp" width="1920" height="1080" alt="3D-Rendering eines geplanten Distributionszentrums mit Palettenregalen, Toren, Warenausgang und Schubmaststapler">
+    <p class="caption">Direkt aus der Software gerendert: Beispielprojekt „Distributionszentrum Nord“, 84 × 50 m, 7.056 Palettenstellplätze per Auto-Layout.</p>
+    <div class="stats">
+      <div class="stat"><b>20</b><span>Regal- und Lagersysteme</span></div>
+      <div class="stat"><b>11</b><span>Fahrzeugklassen mit Datenblattwerten</span></div>
+      <div class="stat"><b>80</b><span>Herstellermodelle</span></div>
+      <div class="stat"><b>100 %</b><span>offline – keine Cloud, kein Konto</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="funktionen">
+  <div class="wrap">
+    <h2>Ein Modell für alles</h2>
+    <p class="sub">Jede Änderung im 3D-Modell aktualisiert sofort Kennzahlen, Prüfungen, Kosten und Bilder. Kein Abgleich zwischen CAD, Excel und Präsentation mehr.</p>
+    <div class="flow">
+      <div><b>Assistent</b><span>Halle, Tore, Ware und Fahrzeuge in neun geführten Schritten</span></div>
+      <div><b>Auto-Layout</b><span>Regalreihen, Gänge und Vorzone automatisch aus dem Bedarf</span></div>
+      <div><b>Prüfen</b><span>Regelwerk, Lagerstrategie und Sicherheit laufend im Hintergrund</span></div>
+      <div><b>Auswerten</b><span>Kosten, Flotte, Simulation, Kommissionierung, Varianten</span></div>
+      <div><b>Präsentieren</b><span>Planbericht, Pläne, Bilder bis 8K, Kamerafahrten, CAD-Export</span></div>
+    </div>
+    <div class="grid" style="margin-top:36px">
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/><path d="M3 9h7M3 15h7M14 9h7M14 15h7"/></svg></div><h3>Lagersysteme</h3><p>Palettenregal, Fachboden, Kragarm, Verschiebe-, Einfahr-, Durchlauf- und Shuttleregal, HRL, AKL, Würfellager und mehr – alles parametrisch.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V6h7l3 6h5v6"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M14 4v8"/></svg></div><h3>Flurförderzeuge</h3><p>Frontstapler, Schubmast, Schmalgang, Kommissionierer, Routenzug, AMR – mit Arbeitsgangbreite, Hubhöhe und Tragfähigkeit.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><h3>Normprüfung</h3><p>Gangbreiten, Freimaße DIN EN 15620, Fluchtwege ASR A2.3, Anfahrschutz, Bühnen, Bodenbelastung – als Ampel direkt am Objekt.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19c4-1 3-7 8-8s4-6 8-7"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="4" r="2"/></svg></div><h3>Kommissionierung</h3><p>Alle Prinzipien und Wegstrategien, Touroptimierung über Quergänge, Bühnen, eigene Auftragsdaten per CSV.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Simulation</h3><p>Mehrere Fahrzeuge fahren gleichzeitig die Materialflüsse ab – mit Begegnungen, Wartezeiten und Verkehrs-Heatmap.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Kosten &amp; Varianten</h3><p>Investition, Betriebskosten, Flottenbedarf mit Ladeplätzen; Varianten speichern und nebeneinander vergleichen.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h13l-3-3M21 17H8l3 3"/></svg></div><h3>Lagerstrategien</h3><p>FIFO, FEFO, LIFO je Projekt und Regal: Eignung, Kanalverlust, nutzbare Stellplätze, richtige Beschickungsseite.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="17" rx="8" ry="3"/><path d="M8 7h8v9H8z"/><path d="M20 6a8 3 0 0 1-8 3"/></svg></div><h3>Palettenwickler<span class="new">Neu</span></h3><p>Fünf Bauarten, Bedarf aus dem Warenausgang, Schutzzaun-Prüfung, Folien- und Energiekosten.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></svg></div><h3>Visualisierung</h3><p>Hochaufgelöste Bilder bis 8K mit Umgebungsverdeckung, Kamerafahrten und Animationen als Video.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="highlights">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <span class="tag">Auto-Layout</span>
+        <h2>Ein komplettes Regallayout in Sekunden</h2>
+        <p class="sub">Aus Stellplatzbedarf, Ladeeinheit und Fahrzeug entsteht ein normgerechtes Layout – mit Vorschau, Kennzahlen und Alternativen.</p>
+        <ul>
+          <li><b>Ebenen und Gangbreite</b> aus Hubhöhe und Arbeitsgangbreite des Fahrzeugs</li>
+          <li><b>Halle wird respektiert:</b> Stützen, Tore mit Vorfläche, Wege und Flächen bleiben frei</li>
+          <li><b>Haupt- und Quergänge</b> automatisch, Vorzone für Wareneingang und Versand</li>
+          <li>Ergebnis bleibt ein normales Layout – jedes Regal frei verschieb- und editierbar</li>
+        </ul>
+      </div>
+      <div><img class="shot" src="img/auto.webp" width="1600" height="1000" alt="Dialog Auto-Layout mit Vorschau der Regalreihen, Eingaben und Kennzahlen" loading="lazy"></div>
+    </div>
+    <div class="split rev">
+      <div>
+        <span class="tag">Simulation</span>
+        <h2>Engstellen sehen, bevor sie entstehen</h2>
+        <p class="sub">Die Mehrfahrzeug-Simulation fährt alle Materialflüsse gleichzeitig ab. Die Heatmap zeigt, wo sich der Verkehr ballt.</p>
+        <ul>
+          <li>Wegesuche um Regale, Begegnungen, Wartezeiten und Blockadeauflösung</li>
+          <li>Auslastung je Fahrzeug, fehlende Fahrzeuge in der Spitze</li>
+          <li>Ablauf in 3D abspielen und als Video aufnehmen</li>
+        </ul>
+      </div>
+      <div><img class="shot" src="img/heat.webp" width="1600" height="1000" alt="Draufsicht mit Verkehrs-Heatmap der Mehrfahrzeug-Simulation" loading="lazy"></div>
+    </div>
+    <div class="split">
+      <div>
+        <span class="tag">Kommissionierung</span>
+        <h2>Touroptimierung: fast halber Weg je Auftrag</h2>
+        <p class="sub">Gleiche Aufträge, gleiche Regale – nur die Wegstrategie unterscheidet sich. Mittlerer Weg je Auftrag im Beispielprojekt:</p>
+        <div class="bars">
+          <div class="bar"><span>S-Shape</span><i style="width:100%"></i><span>298 m</span></div>
+          <div class="bar"><span>Midpoint</span><i style="width:92%"></i><span>275 m</span></div>
+          <div class="bar"><span>Largest Gap</span><i style="width:92%"></i><span>275 m</span></div>
+          <div class="bar"><span>Return</span><i style="width:63%"></i><span>188 m</span></div>
+          <div class="bar best"><span>Optimiert</span><i style="width:52%"></i><span>154 m</span></div>
+        </div>
+      </div>
+      <div><img class="shot" src="img/cost.webp" width="1600" height="1000" alt="Auswertung mit Investition und Betriebskosten je Jahr" loading="lazy"><p class="caption">Auswertung: Investition nach Richtpreisen, Betriebskosten, Kosten je Stellplatz und Palettenbewegung.</p></div>
+    </div>
+    <div class="split rev">
+      <div>
+        <span class="tag">Lagerstrategie</span>
+        <h2>FIFO, FEFO, LIFO – geprüft statt geschätzt</h2>
+        <p class="sub">Die Software prüft, ob jede Regalart zur gewählten Strategie passt, und rechnet den Belegungsverlust in Kanallagern ein.</p>
+        <ul>
+          <li>Zugriffsart je Regal: direkt, FIFO-Kanal, LIFO-Kanal</li>
+          <li>Nutzbare Stellplätze in Kennzahlen, Variantenvergleich und Bericht</li>
+          <li>Flotte und Simulation fahren FIFO-Regale über die richtige Seite an</li>
+        </ul>
+      </div>
+      <div><img class="shot" src="img/strategy.webp" width="1600" height="1000" alt="Dialog Lagerstrategie mit Eignung der Regale" loading="lazy"></div>
+    </div>
+    <div class="split">
+      <div>
+        <span class="tag">Neu in 1.3</span>
+        <h2>Palettenwickler mit Bedarf und Folienkosten</h2>
+        <p class="sub">Vom Drehteller bis zum vollautomatischen Ringwickler – der Bedarf kommt direkt aus den Materialflüssen zum Warenausgang.</p>
+        <ul>
+          <li><b>Fünf Bauarten:</b> Drehteller, mit Auffahrrampe, Dreharm, Ringwickler, Wickelroboter</li>
+          <li><b>Prüfung:</b> Schutzzaun (DIN EN 415-6), freie Anfahrseite, Drehbereich, Abstand zu Verkehrswegen</li>
+          <li><b>Kosten:</b> 400 Paletten/Tag ≈ 16 t Folie und 38.400 € im Jahr – sichtbar, bevor die Maschine bestellt ist</li>
+        </ul>
+      </div>
+      <div><img class="shot" src="img/wrapper.webp" width="889" height="598" alt="Ringwickler mit Rollenbahn, Schutzzaun und Deckblattauflage, links ein Drehtellerwickler" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section id="ausgaben">
+  <div class="wrap">
+    <h2>Alles, was Kunde, Behörde und Montage brauchen</h2>
+    <p class="sub">Alle Ausgaben entstehen aus demselben Modell und sind damit immer auf dem aktuellen Stand. Version und Urheberrechtsvermerk stehen auf jedem Dokument.</p>
+    <div class="grid">
+      <div class="card"><h3>Planbericht (PDF)</h3><p>Kennzahlen, bemaßte Draufsicht, Prüfergebnisse, Kosten, Flotte, Strategie, Simulation und Variantenvergleich.</p></div>
+      <div class="card"><h3>Flucht- und Rettungsplan</h3><p>Nach ASR A2.3 in A3 oder A4 – mit Fluchtwegen, Sicherheitseinrichtungen und Standort.</p></div>
+      <div class="card"><h3>Belastungsschilder</h3><p>Je Regal nach DIN EN 15635, dazu die Regalliste für das Prüfprogramm.</p></div>
+      <div class="card"><h3>CAD und 3D</h3><p>Draufsicht als DXF (AutoCAD R12) und SVG, Stückliste als CSV, 3D-Modell als glTF/GLB.</p></div>
+      <div class="card"><h3>Bilder bis 8K</h3><p>Hohe Qualität mit Schatten und Umgebungsverdeckung, optional mit transparentem Hintergrund.</p></div>
+      <div class="card"><h3>Videos</h3><p>Fahraufträge, Materialfluss, Simulation und Kamera-Rundflug als WebM bis 4K.</p></div>
+    </div>
+    <div style="margin-top:40px"><img class="shot" src="img/main.webp" width="1600" height="1000" alt="Hauptfenster von Lagerplaner 3D mit Leitfaden, 3D-Ansicht, Prüfung und Kennzahlen" loading="lazy"><p class="caption">Hauptfenster: Leitfaden, 3D-Ansicht, Eigenschaften, laufende Prüfung und Kennzahlen.</p></div>
+  </div>
+</section>
+
+<section class="alt" id="herunterladen">
+  <div class="wrap">
+    <h2>Herunterladen</h2>
+    <p class="sub">Version 1.3.1 vom 29.10.2026 für Linux Mint, Ubuntu und Debian (64 Bit). Das Paket bringt seine Laufzeitumgebung mit; danach braucht das Programm keine Internetverbindung.</p>
+    <div class="dl">
+      <div class="card">
+        <h3>Programm</h3>
+        <span class="file">lagerplaner3d_amd64.deb</span>
+        <p class="meta">Debian-Paket · ca. 78 MB · Linux x86-64</p>
+        <a class="btn primary" href="https://github.com/Pr3mutoS88/lagerplaner3d/releases/latest/download/lagerplaner3d_amd64.deb">.deb herunterladen</a>
+        <div class="code"><pre><code>wget -O /tmp/lagerplaner3d.deb https://github.com/Pr3mutoS88/lagerplaner3d/releases/latest/download/lagerplaner3d_amd64.deb
+sudo apt install /tmp/lagerplaner3d.deb</code></pre><button class="copy" type="button">Kopieren</button></div>
+      </div>
+      <div class="card">
+        <h3>Handbuch</h3>
+        <span class="file">Handbuch_Lagerplaner3D.pdf</span>
+        <p class="meta">PDF · ca. 2,7 MB · 48 Seiten mit Inhaltsverzeichnis</p>
+        <a class="btn ghost" href="https://github.com/Pr3mutoS88/lagerplaner3d/releases/latest/download/Handbuch_Lagerplaner3D.pdf">PDF herunterladen</a>
+        <div class="code"><pre><code>wget -O ~/Handbuch_Lagerplaner3D.pdf https://github.com/Pr3mutoS88/lagerplaner3d/releases/latest/download/Handbuch_Lagerplaner3D.pdf</code></pre><button class="copy" type="button">Kopieren</button></div>
+      </div>
+    </div>
+    <p class="note">Prüfsummen: <a href="https://github.com/Pr3mutoS88/lagerplaner3d/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> · alle Dateien und frühere Versionen: <a href="https://github.com/Pr3mutoS88/lagerplaner3d/releases">GitHub-Releases</a> · Systemvoraussetzungen: 64-Bit-Linux, OpenGL/WebGL2-fähige Grafik (integrierte Grafik reicht), 8 GB RAM (16 GB empfohlen), ca. 300 MB Speicherplatz.</p>
+  </div>
+</section>
+
+<section id="einrichtung">
+  <div class="wrap">
+    <h2>Einrichtung</h2>
+    <p class="sub">In wenigen Minuten vom Download zum ersten eigenen Lager.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>Paket installieren</h3>
+        <p>Die Datei <code>lagerplaner3d_amd64.deb</code> im Dateimanager doppelt anklicken und <b>Paket installieren</b> wählen – oder die Befehle oben im Terminal ausführen.</p>
+      </div>
+      <div class="step">
+        <h3>Starten</h3>
+        <p>Startmenü <b>Büro → Lagerplaner 3D</b> oder <code>lagerplaner3d</code> im Terminal. Projekte liegen im Datenordner <code>~/Lagerplaner3D</code>; ändern über <b>Datei → Datenordner wählen …</b></p>
+      </div>
+      <div class="step">
+        <h3>Erstes Projekt anlegen</h3>
+        <p><b>Neues Projekt</b> öffnet den Assistenten: Halle, Tore, Ware, Fahrzeuge. Danach führt der Leitfaden links durch die Planung; das Handbuch öffnet sich mit <code>F1</code>.</p>
+      </div>
+      <div class="step">
+        <h3>Aktualisieren</h3>
+        <p>Programm schließen und die neue Version genauso installieren – Projekte und Einstellungen bleiben erhalten. Entfernen mit <code>sudo apt remove lagerplaner3d</code>; der Datenordner bleibt bestehen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="datenschutz">
+  <div class="wrap">
+    <h2>Datenschutz und Sicherheit</h2>
+    <p class="sub">Planungsdaten sind Betriebsgeheimnisse. Deshalb bleibt alles auf dem eigenen Rechner.</p>
+    <div class="grid">
+      <div class="card"><h3>Ohne Cloud und Konto</h3><p>Keine Anmeldung, kein Lizenzserver. Berechnungen und 3D-Darstellung laufen vollständig lokal.</p></div>
+      <div class="card"><h3>Daten bleiben bei dir</h3><p>Projekte, Varianten und Exporte sind Dateien im eigenen Datenordner – sicherbar und jederzeit einsehbar.</p></div>
+      <div class="card"><h3>Prüfbare Downloads</h3><p>Jedes Release mit SHA-256-Prüfsummen; die Laufzeitumgebung wird beim Bau gegen ihre Prüfsumme kontrolliert.</p></div>
+    </div>
+    <div class="notice" style="margin-top:28px"><b>Planungshilfe, keine Abnahme.</b> Die automatischen Prüfungen, Kosten- und Leistungsrechnungen sind Planungs- und Dokumentationshilfen mit Richtwerten. Sie ersetzen nicht den aktuellen Normtext, die statische Bemessung des Regalherstellers, die Gefährdungsbeurteilung, das Brandschutzkonzept und die Prüfung durch eine befähigte Person.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>© 2026 Maximilian Baumbach · Alle Rechte vorbehalten.</b></p>
+    <p>Eigentümer und Ersteller von Programm, Skripten, Handbuch und Produktseite ist Maximilian Baumbach. Der Quellcode ist zur Ansicht veröffentlicht; es wird keine Lizenz erteilt. Vervielfältigung, Weitergabe oder Veränderung – auch auszugsweise – nur mit schriftlicher Zustimmung des Eigentümers.</p>
+    <p>Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen, siehe <a href="https://github.com/Pr3mutoS88/lagerplaner3d/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>.</p>
+    <p style="margin-top:14px">Lagerplaner 3D · Version 1.3.1 (29.10.2026) · <a href="https://github.com/Pr3mutoS88/lagerplaner3d">GitHub</a> · <a href="https://github.com/Pr3mutoS88/lagerplaner3d/releases">Releases</a> · <a href="https://github.com/Pr3mutoS88/lagerplaner3d/blob/main/CHANGELOG.md">Versionsverlauf</a></p>
+    <p>Diese Seite lädt keine externen Schriften oder Skripte und setzt keine Cookies.</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.parentElement.querySelector('code').textContent;
+      var done = function () { btn.textContent = 'Kopiert ✓'; setTimeout(function () { btn.textContent = 'Kopieren'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+    });
+  });
+</script>
+</body>
+</html>

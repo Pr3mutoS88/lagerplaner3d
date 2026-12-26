@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+/release/
+/Handbuch_Lagerplaner3D_*.pdf
+electron-v*.zip
+/_site/

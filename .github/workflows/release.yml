@@ -1,0 +1,96 @@
+name: Release
+
+# Baut Handbuch-PDF und Installationspaket und veröffentlicht sie als GitHub-Release.
+# Auslöser: Tag v<Version> (muss zu app/js/version.js passen), z. B.  git tag v1.3.1 && git push origin v1.3.1
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write   # GitHub-Release anlegen
+    env:
+      ELECTRON_VERSION: 33.2.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Version prüfen
+        id: v
+        run: |
+          ver="$(sed -n "s/.*APP_VERSION = '\([^']*\)'.*/\1/p" app/js/version.js)"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$ver" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} passt nicht zu APP_VERSION $ver"; exit 1
+          fi
+          grep -q "\"version\": \"$ver\"" desktop/package.json || { echo "::error::desktop/package.json hat nicht Version $ver"; exit 1; }
+          grep -q "Version $ver" docs/index.html || { echo "::error::Produktseite zeigt nicht Version $ver"; exit 1; }
+          grep -q "Version $ver" README.md || { echo "::error::README zeigt nicht Version $ver"; exit 1; }
+
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q poppler-utils fonts-dejavu-core
+          python3 -m pip install --break-system-packages -q playwright==1.49.1 pillow
+          python3 -m playwright install --with-deps chromium
+
+      - name: Handbuch-PDF
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          LAGER3D_PORT=8765 LAGER3D_DATA="$RUNNER_TEMP/data" python3 app/server.py --no-browser > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/api/ping >/dev/null && break; sleep 1; done
+          python3 tools/build_handbuch.py http://127.0.0.1:8765/ "Handbuch_Lagerplaner3D_${{ steps.v.outputs.version }}.pdf"
+          if pdffonts "Handbuch_Lagerplaner3D_${{ steps.v.outputs.version }}.pdf" | grep -q "Type 3"; then echo "::error::Handbuch enthält Type-3-Schriften"; exit 1; fi
+
+      - name: Electron laden
+        run: curl -fsSL -o electron.zip "https://github.com/electron/electron/releases/download/v${ELECTRON_VERSION}/electron-v${ELECTRON_VERSION}-linux-x64.zip"
+
+      - name: Hinweise zu Bausteinen Dritter
+        run: python3 tools/third_party_notices.py electron.zip
+
+      - name: Installationspaket bauen
+        run: |
+          ver="${{ steps.v.outputs.version }}"
+          bash tools/build_deb.sh electron.zip build
+          mkdir -p release
+          cp "build/lagerplaner3d_${ver}_amd64.deb" release/lagerplaner3d_amd64.deb
+          cp "Handbuch_Lagerplaner3D_${ver}.pdf" release/Handbuch_Lagerplaner3D.pdf
+          cp THIRD-PARTY-NOTICES.md release/
+          python3 -c "import zipfile; open('release/LICENSES.chromium.html','wb').write(zipfile.ZipFile('electron.zip').read('LICENSES.chromium.html'))"
+          (cd release && sha256sum lagerplaner3d_amd64.deb Handbuch_Lagerplaner3D.pdf THIRD-PARTY-NOTICES.md LICENSES.chromium.html > SHA256SUMS.txt)
+          dpkg-deb -I release/lagerplaner3d_amd64.deb | sed -n '1,12p'
+          ls -la release
+
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="${{ steps.v.outputs.version }}"
+          awk -v v="$ver" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > notes.md
+          {
+            echo
+            echo "**Installieren** (Linux Mint, Ubuntu, Debian – 64 Bit):"
+            echo '```sh'
+            echo "wget -O /tmp/lagerplaner3d.deb https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/lagerplaner3d_amd64.deb"
+            echo 'sudo apt install /tmp/lagerplaner3d.deb'
+            echo '```'
+            echo
+            echo "© 2026 Maximilian Baumbach · Alle Rechte vorbehalten. Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen, siehe THIRD-PARTY-NOTICES.md."
+          } >> notes.md
+          tag="v$ver"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release/* --clobber
+          else
+            gh release create "$tag" --title "Lagerplaner 3D $ver" --notes-file notes.md --verify-tag --latest release/*
+          fi
