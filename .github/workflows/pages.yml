@@ -1,0 +1,94 @@
+name: Produktseite und Paketquelle
+
+# Veröffentlicht die Produktseite (docs/) und die signierte apt-Paketquelle auf GitHub Pages.
+# Die Paketquelle enthält das .deb des neuesten Releases; eingerichtete Rechner bekommen
+# neue Versionen darüber in der Aktualisierungsverwaltung.
+# Einmalig nötig: Settings → Pages → Source „GitHub Actions“ und Secret APT_SIGNING_KEY (siehe RELEASING.md).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'tools/build_apt_repo.sh'
+      - 'tools/apt_setup_template.sh'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+  workflow_call:   # aus release.yml nach jedem Release
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: pages-build
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Produktseite übernehmen
+        run: cp -r docs site
+
+      - name: Paket des neuesten Releases laden
+        id: deb
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p debs
+          if gh release download --repo "$GITHUB_REPOSITORY" --pattern 'lagerplaner3d_amd64.deb' --dir debs; then
+            echo "version=$(dpkg-deb -f debs/lagerplaner3d_amd64.deb Version)" >> "$GITHUB_OUTPUT"
+            ls -l debs
+          else
+            echo "::warning::Kein Release mit lagerplaner3d_amd64.deb gefunden – Seite ohne Paketquelle"
+          fi
+
+      - name: Signierschlüssel laden
+        id: key
+        if: steps.deb.outputs.version != ''
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          if [ -z "$APT_SIGNING_KEY" ]; then
+            echo "::warning::Secret APT_SIGNING_KEY fehlt – Seite wird ohne Paketquelle veröffentlicht (siehe RELEASING.md)"
+            exit 0
+          fi
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+          fpr="$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')"
+          echo "fingerprint=$fpr" >> "$GITHUB_OUTPUT"
+          echo "Signierschlüssel: $fpr"
+
+      - name: Paketquelle erzeugen
+        if: steps.key.outputs.fingerprint != ''
+        env:
+          FPR: ${{ steps.key.outputs.fingerprint }}
+        run: |
+          sudo apt-get install -y -q dpkg-dev >/dev/null
+          owner="${GITHUB_REPOSITORY_OWNER,,}"; repo="${GITHUB_REPOSITORY#*/}"
+          bash tools/build_apt_repo.sh debs site "https://$owner.github.io/$repo" "$FPR"
+          # Selbsttest: Signatur der Release-Datei mit dem veröffentlichten Schlüssel prüfen
+          gpg --batch --no-default-keyring --keyring "$RUNNER_TEMP/test.kbx" --import site/lagerplaner3d.asc
+          gpg --batch --no-default-keyring --keyring "$RUNNER_TEMP/test.kbx" --verify site/dists/stable/InRelease
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Auf GitHub Pages veröffentlichen
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

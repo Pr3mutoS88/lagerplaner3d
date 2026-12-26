@@ -90,6 +90,8 @@
   .dl .file { font-family: var(--mono); font-size: 15px; color: var(--fg); overflow-wrap: anywhere; }
   .dl .meta { color: var(--dim); font-size: 14px; margin: 0; }
   .dl .btn { align-self: flex-start; }
+  .card.upd { border-color: rgba(240,138,36,.45); margin-bottom: 8px; display: flex; flex-direction: column; gap: 12px; }
+  .card.upd .meta { color: var(--dim); font-size: 14px; margin: 0; }
   .notice { background: rgba(240,138,36,.08); border: 1px solid rgba(240,138,36,.35); border-radius: 14px; padding: 18px 22px; color: var(--muted); }
   .notice b { color: var(--fg); }
   .grid > *, .split > *, .steps > *, .step > *, .flow > * { min-width: 0; }
@@ -256,6 +258,14 @@
   <div class="wrap">
     <h2>Herunterladen</h2>
     <p class="sub">Version 1.3.1 vom 29.10.2026 für Linux Mint, Ubuntu und Debian (64 Bit). Das Paket bringt seine Laufzeitumgebung mit; danach braucht das Programm keine Internetverbindung.</p>
+    <div class="card upd">
+      <h3>Empfohlen: mit automatischen Updates</h3>
+      <p>Einmal pro Rechner die Paketquelle einrichten – danach kommen neue Versionen wie jedes andere Programm über die <b>Aktualisierungsverwaltung</b>. Das Skript installiert Lagerplaner 3D gleich mit; eine vorhandene Installation wird übernommen, Projekte bleiben erhalten.</p>
+      <div class="code"><pre><code>wget -qO /tmp/lagerplaner3d-setup.sh https://pr3mutos88.github.io/lagerplaner3d/setup.sh
+sudo bash /tmp/lagerplaner3d-setup.sh</code></pre><button class="copy" type="button">Kopieren</button></div>
+      <p class="meta">Das Skript akzeptiert nur den Signierschlüssel mit dem hinterlegten Fingerprint. Vorher ansehen: <code>less /tmp/lagerplaner3d-setup.sh</code> · Ganz automatisch (Linux Mint): <code>sudo mintupdate-automation upgrade enable</code></p>
+    </div>
+    <p class="note" style="margin:22px 0 14px">Oder einzeln herunterladen – ohne automatische Updates:</p>
     <div class="dl">
       <div class="card">
         <h3>Programm</h3>
@@ -284,7 +294,7 @@ sudo apt install /tmp/lagerplaner3d.deb</code></pre><button class="copy" type="b
     <div class="steps">
       <div class="step">
         <h3>Paket installieren</h3>
-        <p>Die Datei <code>lagerplaner3d_amd64.deb</code> im Dateimanager doppelt anklicken und <b>Paket installieren</b> wählen – oder die Befehle oben im Terminal ausführen.</p>
+        <p>Am besten mit den zwei Befehlen für automatische Updates oben. Alternativ die Datei <code>lagerplaner3d_amd64.deb</code> im Dateimanager doppelt anklicken und <b>Paket installieren</b> wählen.</p>
       </div>
       <div class="step">
         <h3>Starten</h3>
@@ -296,7 +306,7 @@ sudo apt install /tmp/lagerplaner3d.deb</code></pre><button class="copy" type="b
       </div>
       <div class="step">
         <h3>Aktualisieren</h3>
-        <p>Programm schließen und die neue Version genauso installieren – Projekte und Einstellungen bleiben erhalten. Entfernen mit <code>sudo apt remove lagerplaner3d</code>; der Datenordner bleibt bestehen.</p>
+        <p>Mit eingerichteter Paketquelle erscheint jede neue Version in der <b>Aktualisierungsverwaltung</b> (oder <code>sudo apt upgrade</code>); sonst die neue <code>.deb</code> genauso installieren. Projekte und Einstellungen bleiben erhalten. Entfernen mit <code>sudo apt remove lagerplaner3d</code>; der Datenordner bleibt bestehen.</p>
       </div>
     </div>
   </div>
@@ -309,7 +319,7 @@ sudo apt install /tmp/lagerplaner3d.deb</code></pre><button class="copy" type="b
     <div class="grid">
       <div class="card"><h3>Ohne Cloud und Konto</h3><p>Keine Anmeldung, kein Lizenzserver. Berechnungen und 3D-Darstellung laufen vollständig lokal.</p></div>
       <div class="card"><h3>Daten bleiben bei dir</h3><p>Projekte, Varianten und Exporte sind Dateien im eigenen Datenordner – sicherbar und jederzeit einsehbar.</p></div>
-      <div class="card"><h3>Prüfbare Downloads</h3><p>Jedes Release mit SHA-256-Prüfsummen; die Laufzeitumgebung wird beim Bau gegen ihre Prüfsumme kontrolliert.</p></div>
+      <div class="card"><h3>Signierte Updates</h3><p>Die Paketquelle ist mit einem eigenen Schlüssel signiert; die Aktualisierungsverwaltung lehnt veränderte Pakete ab. Jedes Release zusätzlich mit SHA-256-Prüfsummen.</p></div>
     </div>
     <div class="notice" style="margin-top:28px"><b>Planungshilfe, keine Abnahme.</b> Die automatischen Prüfungen, Kosten- und Leistungsrechnungen sind Planungs- und Dokumentationshilfen mit Richtwerten. Sie ersetzen nicht den aktuellen Normtext, die statische Bemessung des Regalherstellers, die Gefährdungsbeurteilung, das Brandschutzkonzept und die Prüfung durch eine befähigte Person.</div>
   </div>

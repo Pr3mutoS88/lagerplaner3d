@@ -94,3 +94,13 @@ jobs:
           else
             gh release create "$tag" --title "Lagerplaner 3D $ver" --notes-file notes.md --verify-tag --latest release/*
           fi
+
+  # Danach Produktseite und Paketquelle mit dem neuen Paket veröffentlichen
+  pages:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    secrets: inherit

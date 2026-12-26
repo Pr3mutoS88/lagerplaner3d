@@ -4,3 +4,8 @@ __pycache__/
 /Handbuch_Lagerplaner3D_*.pdf
 electron-v*.zip
 /_site/
+
+# Signierschlüssel nie einchecken
+*.asc
+!docs/**/*.asc
+*-PRIVAT*

@@ -21,6 +21,18 @@ Alle Dateien liegen beim [neuesten Release](https://github.com/Pr3mutoS88/lagerp
 
 ## Installation und Update
 
+**Empfohlen – mit automatischen Updates:** einmal pro Rechner die signierte Paketquelle einrichten. Das Skript installiert Lagerplaner 3D gleich mit (eine vorhandene Installation wird übernommen); danach kommen neue Versionen über die **Aktualisierungsverwaltung** bzw. `sudo apt upgrade`.
+
+```sh
+wget -qO /tmp/lagerplaner3d-setup.sh https://pr3mutos88.github.io/lagerplaner3d/setup.sh
+less /tmp/lagerplaner3d-setup.sh      # optional: Skript ansehen
+sudo bash /tmp/lagerplaner3d-setup.sh
+```
+
+Das Skript prüft den Signierschlüssel anhand seines Fingerprints. Ganz automatisch (Linux Mint): `sudo mintupdate-automation upgrade enable`. Paketquelle entfernen: `sudo rm /etc/apt/sources.list.d/lagerplaner3d.sources /etc/apt/keyrings/lagerplaner3d.asc`.
+
+**Ohne Paketquelle:**
+
 ```sh
 wget -O /tmp/lagerplaner3d.deb https://github.com/Pr3mutoS88/lagerplaner3d/releases/latest/download/lagerplaner3d_amd64.deb
 sudo apt install /tmp/lagerplaner3d.deb
@@ -28,7 +40,7 @@ sudo apt install /tmp/lagerplaner3d.deb
 
 Oder die `.deb`-Datei im Dateimanager doppelt anklicken → **Paket installieren**. Danach Startmenü **Büro → Lagerplaner 3D** oder `lagerplaner3d` im Terminal.
 
-- **Update:** Programm schließen und die neue Version genauso installieren. Projekte und Einstellungen bleiben erhalten.
+- **Update:** mit Paketquelle über die Aktualisierungsverwaltung, sonst die neue Version genauso installieren. Projekte und Einstellungen bleiben erhalten.
 - **Datenordner:** Standard `~/Lagerplaner3D`, änderbar über **Datei → Datenordner wählen …**
 - **Entfernen:** `sudo apt remove lagerplaner3d` – Projekte und Exporte bleiben erhalten.
 - **Probleme:** Diagnoseprotokoll `lagerplaner3d-diagnose.log` im Datenordner; Notlösung `lagerplaner3d --browser`.
@@ -57,9 +69,11 @@ Oder die `.deb`-Datei im Dateimanager doppelt anklicken → **Paket installieren
 | `app/` | Anwendung (HTML, CSS, JavaScript-Module mit three.js), lokaler Server `server.py` |
 | `app/handbuch/` | Handbuch (HTML, Bilder, Schrift) – Grundlage des PDF |
 | `desktop/` | Electron-Hülle (Fenster, Menüs, Dateizugriff) |
-| `tools/` | `build_handbuch.py` (Handbuch-PDF), `build_deb.sh` (Installationspaket), `third_party_notices.py` |
+| `tools/` | `build_handbuch.py` (Handbuch-PDF), `build_deb.sh` (Installationspaket), `third_party_notices.py`, `build_apt_repo.sh` + `apt_setup_template.sh` (signierte Paketquelle) |
 | `docs/` | Produktseite (GitHub Pages) |
-| `.github/workflows/release.yml` | baut und veröffentlicht ein Release, sobald ein Tag `v<Version>` gepusht wird |
+| `.github/workflows/release.yml` | baut und veröffentlicht ein Release, sobald ein Tag `v<Version>` entsteht, danach Seite und Paketquelle |
+| `.github/workflows/pages.yml` | Produktseite und signierte Paketquelle auf GitHub Pages |
+| `RELEASING.md` | Signierschlüssel einrichten, neue Version veröffentlichen |
 | `LIESMICH.md` | Kurzanleitung, liegt dem Paket bei |
 
 ## Entwicklung
@@ -70,11 +84,7 @@ Im Browser starten, ohne Paket:
 python3 app/server.py
 ```
 
-Neue Version veröffentlichen:
-
-1. Version in `app/js/version.js`, `desktop/package.json`, `app/server.py`, `LIESMICH.md`, `README.md` und `docs/index.html` gleich setzen.
-2. Handbuch fortschreiben (`app/handbuch/index.html`, Kapitel „Versionsverlauf“) und `CHANGELOG.md` ergänzen.
-3. Committen, dann `git tag v<Version> && git push origin main v<Version>`. Der Workflow baut Handbuch-PDF, Installationspaket, `THIRD-PARTY-NOTICES.md` und Prüfsummen und legt das Release an.
+Neue Version veröffentlichen: siehe [RELEASING.md](RELEASING.md).
 
 Lokal bauen (Electron 33.2.1 für Linux x64 als ZIP; die Prüfsumme wird kontrolliert):
 
