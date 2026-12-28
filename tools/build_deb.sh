@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Baut das Installationspaket lagerplaner3d_<Version>_amd64.deb
-# Aufruf: tools/build_deb.sh <electron-v45.8.2-linux-x64.zip> <Zielordner>
+# Aufruf: tools/build_deb.sh <electron-v<Version>-linux-x64.zip> <Zielordner>
 # Erwartet das Handbuch als Handbuch_Lagerplaner3D_<Version>.pdf im Projektordner (tools/build_handbuch.py).
 # © 2026 Maximilian Baumbach
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EZIP="$1"; OUT="$2"
-EV="45.8.2"; ESUM="fac4e412c83c71d4fe78c098aba46486db84e76e7511bce28dfe914ee2c737a3"
+# Versionen der Bausteine stehen in package.json. Nach einem Electron-Wechsel hier die Prüfsumme aus SHASUMS256.txt des Electron-Releases eintragen.
+baustein() { python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['dependencies'][sys.argv[2]])" "$SRC/package.json" "$1"; }
+EV="$(baustein electron)"; TV="r$(baustein three | cut -d. -f2)"; ESUM="fac4e412c83c71d4fe78c098aba46486db84e76e7511bce28dfe914ee2c737a3"
 VER="$(sed -n "s/.*APP_VERSION = '\([^']*\)'.*/\1/p" "$SRC/app/js/version.js")"
 echo "$ESUM  $EZIP" | sha256sum -c --quiet - || { echo "Electron-Archiv: Prüfsumme falsch"; exit 1; }
 ST="$(mktemp -d)"; trap 'rm -rf "$ST"' EXIT
@@ -70,7 +72,7 @@ Lagerplaner 3D $VER
 Eigentümer und Ersteller von Programm, Skripten, Handbuch und Produktseite ist Maximilian Baumbach. Der Quellcode ist zur Ansicht veröffentlicht; es wird keine Lizenz erteilt. Vervielfältigung, Weitergabe oder Veränderung – auch auszugsweise – nur mit schriftlicher Zustimmung des Eigentümers.
 
 Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen, siehe /opt/lagerplaner3d/THIRD-PARTY-NOTICES.md
-(Electron $EV, Chromium: /opt/lagerplaner3d/electron/LICENSES.chromium.html; three.js r170; Schrift Inter).
+(Electron $EV, Chromium: /opt/lagerplaner3d/electron/LICENSES.chromium.html; three.js $TV; Schrift Inter).
 EOS
 
 SIZE=$(du -sk "$P/opt" "$P/usr" | awk '{s+=$1} END {print s}')
