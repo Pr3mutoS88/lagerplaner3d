@@ -83,11 +83,11 @@ Ausgaben. Danach folgen Datenformate, Normen, Fehlerbehebung, Versionsverlauf un
 <p>Der Lagerplaner wird als Installationspaket <code>lagerplaner3d_&lt;Version&gt;_amd64.deb</code> geliefert. Es enthält das komplette Programm einschließlich
 Laufzeitumgebung; eine Internetverbindung ist nicht nötig.</p>
 <ol>
-  <li>Die Datei <code>lagerplaner3d_1.3.1_amd64.deb</code> im Dateimanager doppelt anklicken.</li>
+  <li>Die Datei <code>lagerplaner3d_1.3.2_amd64.deb</code> im Dateimanager doppelt anklicken.</li>
   <li>Die Paketinstallation öffnet sich. <span class="ui">Paket installieren</span> wählen und mit dem eigenen Benutzerpasswort bestätigen.</li>
   <li>Nach wenigen Sekunden steht der Lagerplaner im Startmenü unter <span class="ui">Büro → Lagerplaner 3D</span> und lässt sich mit <code>lagerplaner3d</code> im Terminal starten.</li>
 </ol>
-<p>Alternativ im Terminal: <code>sudo apt install ./lagerplaner3d_1.3.1_amd64.deb</code> (im Ordner der Datei).</p>
+<p>Alternativ im Terminal: <code>sudo apt install ./lagerplaner3d_1.3.2_amd64.deb</code> (im Ordner der Datei).</p>
 <p>Das Paket installiert das Programm nach <code>/opt/lagerplaner3d</code>, den Startbefehl <code>/usr/bin/lagerplaner3d</code>, den Startmenü-Eintrag und das
 Programmsymbol. Benötigte Systembibliotheken werden automatisch ergänzt.</p>
 <h3>Umstieg von einer Version vor 1.0</h3>
@@ -727,6 +727,7 @@ DXF-Unterlage. Projektdateien lassen sich zwischen Rechnern austauschen (Startse
 <h2 id="versionen">Versionsverlauf</h2>
 <table class="versions">
   <tr><th>Version</th><th>Datum</th><th>Neuerungen</th></tr>
+  <tr><td><b>1.3.2</b></td><td>28.12.2026</td><td>Sicherheitsupdate der Laufzeitumgebung: Electron 45.8.2 mit Chromium 156 statt Electron 33.2.1, das keine Sicherheitsupdates mehr erhält. Funktionen, Bedienung und Projektdateien bleiben unverändert</td></tr>
   <tr><td><b>1.3.1</b></td><td>29.10.2026</td><td>Handbuch-PDF: Schrift als eingebettete TrueType-Schrift statt Type-3-Glyphen (behebt fehlerhafte Darstellung in manchen PDF-Betrachtern und falsche Seitenzahlen im Inhaltsverzeichnis); Überschriften bleiben beim Seitenumbruch bei ihrem Text</td></tr>
   <tr><td><b>1.3.0</b></td><td>29.10.2026</td><td><b>Palettenwickler</b> als eigenes Bauteil: fünf Bauarten (Drehteller, mit Auffahrrampe, Dreharm, Ringwickler vollautomatisch, mobiler Wickelroboter), Ausstattung (Rollenbahn, Deckblatt, Waage, Etikettierer, Schutzzaun), Folienvorstreckung; Leistung und Bedarf aus dem Warenausgang; Sicherheitsprüfung; Richtpreise, Folien- und Energiekosten; Abschnitt im Planbericht</td></tr>
   <tr><td>1.2.2</td><td>25.10.2026</td><td>Ansicht während des Zeichnens, Platzierens und Ziehens verschieben: Pfeiltasten (Strg+Pfeil immer), <kbd>+</kbd>/<kbd>−</kbd> zum Zoomen, automatisches Mitführen am Bildrand</td></tr>

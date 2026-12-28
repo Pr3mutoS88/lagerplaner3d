@@ -1,16 +1,16 @@
-# Lagerplaner 3D – Version 1.3.1
+# Lagerplaner 3D – Version 1.3.2
 
 © 2026 Maximilian Baumbach
 
 **Ausführliches Handbuch:** im Programm über **Hilfe → Handbuch** (F1), den Link „Handbuch“ in der Fußzeile oder als PDF unter
-`/opt/lagerplaner3d/Handbuch_Lagerplaner3D_1.3.1.pdf` (**Hilfe → Handbuch als PDF öffnen**).
+`/opt/lagerplaner3d/Handbuch_Lagerplaner3D_1.3.2.pdf` (**Hilfe → Handbuch als PDF öffnen**).
 
 Lokale Software für die 3D-Lagerplanung und Visualisierung. Eigenständiges Desktop-Programm, läuft komplett offline (Linux Mint / Ubuntu, 64 Bit).
 
 ## Installation
 
-`lagerplaner3d_1.3.1_amd64.deb` doppelt anklicken → **Paket installieren** → mit dem eigenen Passwort bestätigen.
-Oder im Terminal: `sudo apt install ./lagerplaner3d_1.3.1_amd64.deb`
+`lagerplaner3d_1.3.2_amd64.deb` doppelt anklicken → **Paket installieren** → mit dem eigenen Passwort bestätigen.
+Oder im Terminal: `sudo apt install ./lagerplaner3d_1.3.2_amd64.deb`
 
 Danach: Startmenü **Büro → Lagerplaner 3D** oder `lagerplaner3d` im Terminal. Programm in `/opt/lagerplaner3d`, keine Internetverbindung nötig.
 
