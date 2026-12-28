@@ -86,13 +86,13 @@ python3 app/server.py
 
 Neue Version veröffentlichen: siehe [RELEASING.md](RELEASING.md).
 
-Lokal bauen (Electron 33.2.1 für Linux x64 als ZIP; die Prüfsumme wird kontrolliert):
+Lokal bauen (Electron 45.8.2 für Linux x64 als ZIP; die Prüfsumme wird kontrolliert):
 
 ```sh
 python3 app/server.py --no-browser &
 python3 tools/build_handbuch.py http://127.0.0.1:8765/ Handbuch_Lagerplaner3D_1.3.1.pdf
-python3 tools/third_party_notices.py electron-v33.2.1-linux-x64.zip
-tools/build_deb.sh electron-v33.2.1-linux-x64.zip release/
+python3 tools/third_party_notices.py electron-v45.8.2-linux-x64.zip
+tools/build_deb.sh electron-v45.8.2-linux-x64.zip release/
 ```
 
 ---
