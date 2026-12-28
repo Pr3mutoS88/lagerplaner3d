@@ -33,10 +33,10 @@ Anschließend unter **Actions → Produktseite und Paketquelle → Run workflow*
 
 1. Version gleich setzen in `app/js/version.js` (mit Datum), `desktop/package.json`, `app/server.py`, `LIESMICH.md`, `README.md` und `docs/index.html`.
 2. Handbuch fortschreiben (`app/handbuch/index.html`, Kapitel „Versionsverlauf“) und `CHANGELOG.md` ergänzen.
-3. Committen und nach `main` pushen.
-4. Tag anlegen – entweder `git tag v<Version> && git push origin v<Version>` oder im Browser **Releases → Draft a new release**, Tag `v<Version>` (wird aus `main` erzeugt), Titel `Lagerplaner 3D <Version>`, **Publish release**.
+3. Als Pull Request anlegen; dort wird das Paket gebaut und gestartet, aber nicht veröffentlicht. Dann nach `main` zusammenführen.
+4. Fertig. Es ist kein Tag und kein Release von Hand nötig.
 
-Der Workflow **Release** baut dann Handbuch-PDF, Installationspaket, `THIRD-PARTY-NOTICES.md` und Prüfsummen, hängt sie an das Release und veröffentlicht danach Produktseite und Paketquelle neu. Eingerichtete Rechner zeigen die neue Version anschließend in der Aktualisierungsverwaltung (Linux Mint prüft standardmäßig regelmäßig; sofort: `sudo apt update`).
+Der Workflow **Release** erkennt die neue Version auf `main`, baut Handbuch-PDF, Installationspaket, `THIRD-PARTY-NOTICES.md` und Prüfsummen, legt Tag und Release an und veröffentlicht danach Produktseite und Paketquelle neu. Eingerichtete Rechner zeigen die neue Version anschließend in der Aktualisierungsverwaltung (Linux Mint prüft standardmäßig regelmäßig; sofort: `sudo apt update`).
 
 Vorher prüfen: Neuinstallation, Update mit erhaltenen Projekten, Programmstart.
 

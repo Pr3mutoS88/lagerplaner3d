@@ -71,7 +71,7 @@ Oder die `.deb`-Datei im Dateimanager doppelt anklicken → **Paket installieren
 | `desktop/` | Electron-Hülle (Fenster, Menüs, Dateizugriff) |
 | `tools/` | `build_handbuch.py` (Handbuch-PDF), `build_deb.sh` (Installationspaket), `third_party_notices.py`, `build_apt_repo.sh` + `apt_setup_template.sh` (signierte Paketquelle) |
 | `docs/` | Produktseite (GitHub Pages) |
-| `.github/workflows/release.yml` | baut und veröffentlicht ein Release, sobald ein Tag `v<Version>` entsteht, danach Seite und Paketquelle |
+| `.github/workflows/release.yml` | baut und veröffentlicht ein Release, sobald auf `main` eine neue Version steht, danach Seite und Paketquelle |
 | `.github/workflows/pages.yml` | Produktseite und signierte Paketquelle auf GitHub Pages |
 | `RELEASING.md` | Signierschlüssel einrichten, neue Version veröffentlichen |
 | `LIESMICH.md` | Kurzanleitung, liegt dem Paket bei |
