@@ -4,7 +4,7 @@
 # © 2026 Maximilian Baumbach
 import sys, os, re, io, zipfile, html
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-EV = '33.2.1'
+EV = '45.8.2'
 
 def electron_files(src):
     if not src: return None, None

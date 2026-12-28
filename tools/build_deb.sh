@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Baut das Installationspaket lagerplaner3d_<Version>_amd64.deb
-# Aufruf: tools/build_deb.sh <electron-v33.2.1-linux-x64.zip> <Zielordner>
+# Aufruf: tools/build_deb.sh <electron-v45.8.2-linux-x64.zip> <Zielordner>
 # Erwartet das Handbuch als Handbuch_Lagerplaner3D_<Version>.pdf im Projektordner (tools/build_handbuch.py).
 # © 2026 Maximilian Baumbach
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EZIP="$1"; OUT="$2"
-EV="33.2.1"; ESUM="3b66a507ece29684a105b0f9609db50c88235333ddad696d01eefebefd4b1aab"
+EV="45.8.2"; ESUM="fac4e412c83c71d4fe78c098aba46486db84e76e7511bce28dfe914ee2c737a3"
 VER="$(sed -n "s/.*APP_VERSION = '\([^']*\)'.*/\1/p" "$SRC/app/js/version.js")"
 echo "$ESUM  $EZIP" | sha256sum -c --quiet - || { echo "Electron-Archiv: Prüfsumme falsch"; exit 1; }
 ST="$(mktemp -d)"; trap 'rm -rf "$ST"' EXIT
