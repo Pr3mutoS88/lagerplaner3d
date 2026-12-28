@@ -42,7 +42,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q poppler-utils fonts-dejavu-core
-          python3 -m pip install --break-system-packages -q playwright==1.49.1 pillow
+          python3 -m pip install --break-system-packages -q playwright==1.63.0 pillow
           python3 -m playwright install --with-deps chromium
 
       - name: Handbuch-PDF
