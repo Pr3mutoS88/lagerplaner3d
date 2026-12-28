@@ -2,6 +2,10 @@
 
 Lagerplaner 3D · © 2026 Maximilian Baumbach
 
+## 1.3.2 – 28.12.2026
+
+Sicherheitsupdate der Laufzeitumgebung: Electron 45.8.2 mit Chromium 156 statt Electron 33.2.1, das keine Sicherheitsupdates mehr erhält. Funktionen, Bedienung und Projektdateien bleiben unverändert
+
 ## 1.3.1 – 29.10.2026
 
 Handbuch-PDF: Schrift als eingebettete TrueType-Schrift statt Type-3-Glyphen (behebt fehlerhafte Darstellung in manchen PDF-Betrachtern und falsche Seitenzahlen im Inhaltsverzeichnis); Überschriften bleiben beim Seitenumbruch bei ihrem Text

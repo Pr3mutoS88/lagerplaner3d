@@ -2,7 +2,7 @@
 
 Desktop-Programm für Linux, mit dem sich Lager in 3D planen, prüfen, auswerten und präsentieren lassen – komplett offline.
 
-**[Produktseite](https://pr3mutos88.github.io/lagerplaner3d/)** · Version 1.3.1 vom 29.10.2026 · [Versionsverlauf](CHANGELOG.md)
+**[Produktseite](https://pr3mutos88.github.io/lagerplaner3d/)** · Version 1.3.2 vom 28.12.2026 · [Versionsverlauf](CHANGELOG.md)
 
 ![3D-Rendering eines geplanten Distributionszentrums, erstellt mit Lagerplaner 3D](docs/img/hero.webp)
 
@@ -90,7 +90,7 @@ Lokal bauen (Electron 45.8.2 für Linux x64 als ZIP; die Prüfsumme wird kontrol
 
 ```sh
 python3 app/server.py --no-browser &
-python3 tools/build_handbuch.py http://127.0.0.1:8765/ Handbuch_Lagerplaner3D_1.3.1.pdf
+python3 tools/build_handbuch.py http://127.0.0.1:8765/ Handbuch_Lagerplaner3D_1.3.2.pdf
 python3 tools/third_party_notices.py electron-v45.8.2-linux-x64.zip
 tools/build_deb.sh electron-v45.8.2-linux-x64.zip release/
 ```

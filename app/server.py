@@ -222,7 +222,7 @@ def main():
                 srv.shutdown()
                 return
     threading.Thread(target=watchdog, daemon=True).start()
-    print('Lagerplaner 3D 1.3.1 – © 2026 Maximilian Baumbach')
+    print('Lagerplaner 3D 1.3.2 – © 2026 Maximilian Baumbach')
     print(f'Lagerplaner 3D läuft unter {url}  (Projekte: {PROJ_DIR})  – Beenden mit Strg+C')
     if '--no-browser' not in sys.argv:
         threading.Timer(0.6, open_window, args=(url,)).start()
