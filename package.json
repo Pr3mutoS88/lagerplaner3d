@@ -1,0 +1,16 @@
+{
+  "name": "lagerplaner3d-bausteine",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Mitgelieferte Bausteine mit fester Version, damit GitHub bekannte Sicherheitslücken meldet. Wird nicht ausgeliefert.",
+  "scripts": {
+    "test": "node tests/bausteine.mjs && node tests/programm.mjs"
+  },
+  "dependencies": {
+    "electron": "45.8.2",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

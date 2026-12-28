@@ -2,9 +2,9 @@
 # Erzeugt THIRD-PARTY-NOTICES.md aus den tatsächlich mitgelieferten Dateien.
 # Aufruf: python3 tools/third_party_notices.py [<electron-Ordner oder -ZIP>]  → schreibt THIRD-PARTY-NOTICES.md
 # © 2026 Maximilian Baumbach
-import sys, os, re, io, zipfile, html
+import sys, os, re, io, json, zipfile, html
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-EV = '45.8.2'
+EV = json.load(open(os.path.join(ROOT, 'package.json'), encoding='utf-8'))['dependencies']['electron']   # einzige Stelle für die Version: package.json
 
 def electron_files(src):
     if not src: return None, None

@@ -70,6 +70,8 @@ Oder die `.deb`-Datei im Dateimanager doppelt anklicken → **Paket installieren
 | `app/handbuch/` | Handbuch (HTML, Bilder, Schrift) – Grundlage des PDF |
 | `desktop/` | Electron-Hülle (Fenster, Menüs, Dateizugriff) |
 | `tools/` | `build_handbuch.py` (Handbuch-PDF), `build_deb.sh` (Installationspaket), `third_party_notices.py`, `build_apt_repo.sh` + `apt_setup_template.sh` (signierte Paketquelle) |
+| `package.json` | Versionen von Electron und three.js an einer Stelle, damit GitHub bekannte Lücken meldet; liegt dem Paket nicht bei |
+| `tests/` | `bausteine.mjs` (three.js unverändert?), `programm.mjs` (Oberflächentest mit dem installierten Programm) |
 | `docs/` | Produktseite (GitHub Pages) |
 | `.github/workflows/release.yml` | baut und veröffentlicht ein Release, sobald auf `main` eine neue Version steht, danach Seite und Paketquelle |
 | `.github/workflows/pages.yml` | Produktseite und signierte Paketquelle auf GitHub Pages |
